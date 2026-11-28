@@ -9,7 +9,7 @@ public static class FornecedorController
         while (true)
         {
             var escolha = Utils.CriarMenu(new List<string>(){
-                "============CLIENTE============\n",
+                "============FORNECEDOR============\n",
                 "[1] - Cadastrar Fornecedor\n",
                 "[2] - Consultar Fornecedor\n",
                 "[3] - Editar Fornecedor\n",

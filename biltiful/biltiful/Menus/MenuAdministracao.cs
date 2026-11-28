@@ -28,7 +28,7 @@ public class MenuAdministracao
                     FornecedorController.GerenciarFornecedor(allLists.Fornecedores);
                     break;
                 case '3':
-                    ProdutoController.GerenciarProdutos(allLists.Produtos);
+                    ProdutoController.GerenciarProduto(allLists.Produtos);
                     break;
                 case '4':
                     MateriaPrimaController.GerenciarMateriaPrima(allLists.MateriasPrimas);
