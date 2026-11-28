@@ -208,7 +208,7 @@ using biltiful.Repositories;
 using biltiful.Services;
 
 SistemaService allLists = new SistemaService();
-string arquivo = Path.Combine(AppContext.BaseDirectory, "Data", "Usuarios.dat");
+string arquivo = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Data", "Usuarios.dat"));
 
 var auth = new AutenticacaoService(new UsuarioRepositorio(arquivo));
 var menu = new MenuPrincipal(new AutorizacaoService());
