@@ -246,7 +246,7 @@ public static class ClienteController
             Banidos.Remover(inadimplentes, cpf);
         } catch(Exception e)
         {
-            Console.WriteLine("Erro: "e.Message);
+            Console.WriteLine("Erro: "+ e.Message);
             if (Utils.TentarNovamente())
             {
                 RemoverInadimplente(inadimplentes);

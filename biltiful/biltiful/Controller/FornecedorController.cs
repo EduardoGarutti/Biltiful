@@ -1,7 +1,53 @@
-﻿using System.Globalization;
+﻿using biltiful.Services;
+using System.Globalization;
 
-public class FornecedorController
+public static class FornecedorController
 {
+
+    public static void GerenciarFornecedor(SistemaService allLists)
+    {
+        while (true)
+        {
+            var escolha = Utils.CriarMenu(new List<string>(){
+                "============CLIENTE============\n",
+                "[1] - Cadastrar Fornecedor\n",
+                "[2] - Consultar Fornecedor\n",
+                "[3] - Editar Fornecedor\n",
+                "[4] - Excluir Fornecedor\n",
+                "[5] - Cadastrar Bloqueado\n",
+                "[6] - Remover Bloqueado\n",
+                "[0] - Voltar\n",
+                "================================\n"
+                });
+
+            switch (escolha)
+            {
+                case '1':
+                    CadastrarFornecedor(allLists.Fornecedores);
+                    break;
+                case '2':
+                    ImprimirFornecedor(allLists.Fornecedores);
+                    break;
+                case '3':
+                    EditarFornecedor(allLists.Fornecedores);
+                    break;
+                case '4':
+                    ExcluirFornecedor(allLists.Fornecedores);
+                    break;
+                case '5':
+                    CadastrarBloqueado(allLists.Bloqueados, allLists.Fornecedores);
+                    break;
+                case '6':
+                    RemoverBloqueado(allLists.Bloqueados);
+                    break;
+                case '0':
+                    return;
+                default:
+                    Console.WriteLine("Opção Invalida!");
+                    break;
+            }
+        }
+    }
     public static void CadastrarFornecedor(List<Fornecedor> fornecedores)
     {
         try
@@ -101,7 +147,7 @@ public class FornecedorController
         }
     }
 
-    public static void ImprimirFornecedores(List<Fornecedor> fornecedores)
+    public static void ImprimirFornecedor(List<Fornecedor> fornecedores)
     {
         Consultar.Consulta(fornecedores);
     }
@@ -121,11 +167,11 @@ public class FornecedorController
             try
             {
                 Console.WriteLine("Informe CPF do Cliente: ");
-                string cpf = Console.ReadLine();
+                string cnpj = Console.ReadLine();
 
-                int id = LocalizarFornecedor(fornecedores, cpf);
+                int id = LocalizarFornecedor(fornecedores, cnpj);
 
-                Banidos.Cadastrar(bloqueados, cpf, Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Data", "Bloqueados.dat")));
+                Banidos.Cadastrar(bloqueados, cnpj, Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Data", "Bloqueados.dat")));
             }
             catch (Exception e)
             {
@@ -138,4 +184,23 @@ public class FornecedorController
             }
         }
     }
+
+    public static void RemoverBloqueado(List<string> bloqueados)
+    {
+        try
+        {
+            Console.WriteLine("Informe cnpj do cliente a ser removido: ");
+            string cpf = Console.ReadLine();
+
+            Banidos.Remover(bloqueados, cpf);
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine("Erro: "+ e.Message);
+            if (Utils.TentarNovamente())
+            {
+                RemoverBloqueado(bloqueados);
+            }
+        }
+    } 
 }

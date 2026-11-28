@@ -43,6 +43,7 @@ public class MenuPrincipal
                     break;
 
                 case Modulos.Producao:
+                    MenuProducao.Menu(allLists);
                     break;
 
                 case Modulos.Vendas:
