@@ -25,13 +25,13 @@ public class MenuAdministracao
                     ClienteController.GerenciarCliente(allLists);
                     break;
                 case '2':
-                    FornecedorController.GerenciarFornecedor(allLists.Fornecedores);
+                    FornecedorController.GerenciarFornecedor(allLists);
                     break;
                 case '3':
-                    ProdutoController.GerenciarProduto(allLists.Produtos);
+                    ProdutoController.GerenciarProduto(allLists);
                     break;
                 case '4':
-                    MateriaPrimaController.GerenciarMateriaPrima(allLists.MateriasPrimas);
+                    MateriaPrimaController.GerenciarMateriaPrima(allLists);
                     break;
                 case '5':
                     Consultar.Consulta(allLists.Inadimplentes);

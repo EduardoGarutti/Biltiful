@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.Globalization;
-public class Produto
+public class Produto : EntidadeBase
 {
 
     public string CodigoBarras { get; private set; }
@@ -143,30 +143,6 @@ public class Produto
         throw new ArgumentException("Produto não encontrado");
 
     }
-
-    public void AlterarSituacao(string codigoBarras)
-    {
-        var lista = CarregarProdutos(); 
-
-        foreach (var item in lista)
-        {
-            if(item.CodigoBarras == codigoBarras)
-            {
-
-                if(Situacao == ESituacao.A)
-                {
-                    Situacao = ESituacao.I;
-                }
-                else
-                {
-                    Situacao = ESituacao.A;
-                }
-            }
-        }
-
-
-    }
-
     void SetNome(string nome)
     {
         if (string.IsNullOrWhiteSpace(nome))
