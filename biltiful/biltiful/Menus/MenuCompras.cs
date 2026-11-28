@@ -1,7 +1,7 @@
 ﻿using biltiful.Controller;
 using biltiful.Services;
 
-public class Compras
+public class MenuCompras
 {
     public static void Menu(SistemaService allLists)
     {

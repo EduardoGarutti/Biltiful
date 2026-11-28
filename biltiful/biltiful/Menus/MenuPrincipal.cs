@@ -47,9 +47,11 @@ public class MenuPrincipal
                     break;
 
                 case Modulos.Vendas:
+                    MenuVendas.Menu(allLists);
                     break;
 
                 case Modulos.Compras:
+                    MenuCompras.Menu(allLists);
                     break;
             }
         }

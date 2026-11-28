@@ -13,7 +13,7 @@ public class MenuProducao()
                 "[2] - Consultar Produção\n",
                 "[3] - Consultar Produtos\n",
                 "[4] - Consultar Matérias Primas\n",
-                "[5] - Consultar Histórico de Matérias Primas Gastas\n"
+                "[5] - Consultar Histórico de Matérias Primas Gastas\n",
                 "[0] - Voltar\n",
                 "================================\n"
                 });
@@ -21,16 +21,19 @@ public class MenuProducao()
             switch (escolha)
             {
                 case '1':
-                    Producao.Cadastrar(allLists.Vendas, allLists.Clientes, allLists.Inadimplentes);
+                    Produzir.RealizarProducao(allLists.Producoes, allLists.MateriasPrimas);
                     break;
                 case '2':
-                    Vender.ImprimirVendas(allLists.Vendas);
+                    Produzir.ImprimirProducoes(allLists.Producoes);
                     break;
                 case '3':
-                    ClienteController.ImprimirClientes(allLists.Clientes);
+                    ProdutoController.ImprimirProduto(allLists.Produtos);
                     break;
                 case '4':
-                    ProdutoController.ImprimirProduto(allLists.Produtos);
+                    MateriaPrimaController.ImprimirMateriaPrima(allLists.MateriasPrimas);
+                    break;
+                case '5':
+                    Produzir.ImprimirHistorico(allLists.ItensProducao);
                     break;
                 case '0':
                     return;

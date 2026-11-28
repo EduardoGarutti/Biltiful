@@ -4,13 +4,13 @@
     {
         try
         {
+            Utils.ValidarCaminho(arquivo);
             var reader = new StreamReader(arquivo);
             List<string> info = new List<string>();
             while (reader.Peek() != -1)
             {
                 info.Add(reader.ReadLine());
             }
-            ;
             reader.Close();
             return info;
         }

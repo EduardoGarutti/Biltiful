@@ -165,7 +165,7 @@ namespace biltiful.Controller
                 if (id == -1)
                     throw new Exception("Produto não encontrado!");
 
-                produtos[id].AlterarSituacao(codBarra);
+                produtos[id].AlterarSituacao();
 
                 Console.WriteLine("Exclusão realizada com sucesso, precione ENTER para continuar");
                 Console.ReadKey();
