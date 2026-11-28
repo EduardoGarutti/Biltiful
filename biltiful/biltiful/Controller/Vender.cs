@@ -114,16 +114,8 @@ public class Vender
         }
     }
 
-    public static void Salvar(List<Venda> vendas, string arquivo)
+    public static void ImprimirVendas(List<Venda> vendas)
     {
-        try
-        {
-            Console.WriteLine("Iniciando processo de registro");
-            Venda.GravarNoArquivo(vendas, arquivo);
-        }
-        catch
-        {
-            Console.WriteLine("Erro: ");
-        }
+        Consultar.Consulta(vendas);
     }
 }

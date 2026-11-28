@@ -20,10 +20,10 @@ public class MenuVendas()
             switch (escolha)
             {
                 case '1':
-                    Comprar.RealizarCompra(allLists);
+                    Vender.Cadastrar(allLists.Vendas, allLists.Clientes, allLists.Inadimplentes);
                     break;
                 case '2':
-                    Comprar.ImprimirCompra(allLists.Compras);
+                    Vender.ImprimirVendas(allLists.Vendas);
                     break;
                 case '3':
                     ClienteController.ImprimirClientes(allLists.Clientes);
