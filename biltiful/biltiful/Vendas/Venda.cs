@@ -52,10 +52,10 @@
         {
             if(cliente.CPF == cpf)
             {
-               if(Cliente.EhMenorDeIdade(cliente))
-                {
-                    throw new ArgumentException("Cliente menor de idade");
-                }
+               //if(Cliente.EhMenorDeIdade(cliente))
+               // {
+               //     throw new ArgumentException("Cliente menor de idade");
+               // }
                 return new Venda(cpf, valor);
             }
         }

@@ -1,6 +1,8 @@
-﻿public class Comprar()
+﻿using biltiful.Services;
+
+public class Comprar()
 {
-    public static void RealizarCompra<T>(List<Fornecedor> fornecedores, List<Compra> compras, List<Bloqueados> bloqueados, List<MateriaPrima> materiaPrima)
+    public static void RealizarCompra(SistemaService allLists)
     {
         // Declara a referência fora do try para permitir seu acesso no catch.
         // Inicialmente, não existe uma compra instanciada.
@@ -16,10 +18,10 @@
             // existência do fornecedor, situação, bloqueio e tempo de abertura.
             // Após as validações, gera o ID e retorna uma nova Compra.
             compra = Compra.CadastrarCompra(
-                compras,
+                allLists.Compras,
                 cnpj,
-                fornecedores,
-                bloqueados
+                allLists.Fornecedores,
+                allLists.Bloqueados
             );
 
             // Solicita a quantidade de itens que farão parte da compra.
@@ -36,7 +38,7 @@
             // Adiciona a compra à lista de compras.
             // Isso permite que CadastrarItemCompra localize a compra
             // pelo seu ID e atualize posteriormente seu valor total.
-            compras.Add(compra);
+            allLists.Compras.Add(compra);
 
             // Executa o cadastro individual de cada item da compra.
             for (int i = 0; i < quantidadeItens; i++)
@@ -63,9 +65,9 @@
                 //
                 // O método também atualiza o valor total da compra.
                 ItemCompra item = ItemCompra.CadastrarItemCompra(
-                    itensCompra,
-                    compras,
-                    materiasPrimas,
+                    allLists.ItensCompra,
+                    allLists.Compras,
+                    allLists.MateriasPrimas,
                     compra.Id,
                     materiaPrimaId,
                     quantidade,
@@ -73,7 +75,7 @@
                 );
 
                 // Adiciona o item validado à lista de itens das compras.
-                itensCompra.Add(item);
+                allLists.ItensCompra.Add(item);
             }
 
             // Informa que todos os itens foram cadastrados com sucesso.
@@ -82,14 +84,21 @@
             // Exibe os dados da compra utilizando seu ToString().
             Console.WriteLine(compra);
 
-            compras.Add(Compra.CadastrarCompra(compras, cnpj, fornecedores, bloqueados));
+            allLists.Compras.Add(Compra.CadastrarCompra(allLists.Compras, cnpj, allLists.Fornecedores, allLists.Bloqueados));
         } catch(Exception e)
         {
             Console.WriteLine("Erro: " + e.Message);
-            RealizarCompra<T>(fornecedores, compras, bloqueados, materiaPrima);
+            if (Utils.TentarNovamente())
+            {
+                RealizarCompra(allLists);
+            }
         }
-        
-            Console.WriteLine("Compra realizada com Sucesso!");
+        Console.WriteLine("Compra realizada com Sucesso!");
+    }
+
+    public static void ImprimirCompra(List<Compra> compras)
+    {
+        Consultar.Consulta(compras);
     }
 }
 

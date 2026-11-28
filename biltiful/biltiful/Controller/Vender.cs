@@ -6,9 +6,14 @@ namespace biltiful
     {
 
 
-        public static void Cadastrar(List<Venda> vendas, List<Cliente> clientes, List<string> inadimplentes)
-        {
-            List<ItemVenda> itemVendas = ItemVenda.CarregarItensVenda("");
+            List<Produto> produtos = Produto.ProdutoAtivos();
+            foreach (Produto prod in produtos)
+            {
+                Console.WriteLine(prod);
+            }
+
+                decimal valorDaVenda = 0;
+                List<ItemVenda> produtosDaCompra = new List<ItemVenda>();
 
             int quantidadeDeProdutos = 0;
             bool usuarioQuerContinuar = true;
@@ -26,11 +31,10 @@ namespace biltiful
                     throw new Exception("Cliente esta banido");
                 }
 
-                List<Produto> produtos = Produto.ProdutoAtivos();
-                foreach (Produto prod in produtos)
-                {
-                    Console.WriteLine(prod);
-                }
+                    if (indiceProd == -1)
+                    {
+                        throw new Exception("Produto não encontrado");
+                    }
 
                 decimal valorDaVenda = 0;
                 List<ItemVenda> produtosDaCompra = new List<ItemVenda>();
@@ -41,20 +45,6 @@ namespace biltiful
                     string codigoDeBarra = Console.ReadLine();
 
                     int indiceProd = Produto.LocalizarProduto(produtos, codigoDeBarra);
-
-                    if (indiceProd == -1)
-                    {
-                        throw new Exception("Produto não encontrado");
-                    }
-
-                    Console.WriteLine("Quantidade de venda");
-                    int quantVenda = int.Parse(Console.ReadLine());
-
-                    if(quantVenda <= 0)
-                    {
-                        throw new Exception("Compra não pode ser menor que 0");
-
-                    }
 
                   
                     if (quantidadeDeProdutos < 3) {
@@ -77,9 +67,12 @@ namespace biltiful
 
                     produtosDaCompra.Add(produtoAtualDaCompra);
 
-                } while (quantidadeDeProdutos < 3 || usuarioQuerContinuar);
+                    }
 
-                Venda vendaAtual = Venda.CadastrarVenda(clientes, cpf, valorDaVenda);
+                  
+                    if (quantidadeDeProdutos < 3) {
+                        Console.WriteLine("Deseja adicionar mais produtos? (s/n)");
+                        char resposta = char.Parse(Console.ReadLine().ToLower());
 
                 foreach (ItemVenda item in produtosDaCompra) {
 
@@ -119,17 +112,8 @@ namespace biltiful
             }
         }
 
-        public static void Salvar(List<Venda> vendas, string arquivo)
-        {
-            try
-            {
-                Console.WriteLine("Iniciando processo de registro");
-                Venda.GravarNoArquivo(vendas, arquivo);
-            }
-            catch
-            {
-
-            }
-        }
+    public static void ImprimirVendas(List<Venda> vendas)
+    {
+        Consultar.Consulta(vendas);
     }
 }

@@ -39,15 +39,19 @@ public class MenuPrincipal
             switch (m)
             {
                 case Modulos.Administracao:
+                    MenuAdministracao.Menu(allLists);
                     break;
 
                 case Modulos.Producao:
+                    MenuProducao.Menu(allLists);
                     break;
 
                 case Modulos.Vendas:
+                    MenuVendas.Menu(allLists);
                     break;
 
                 case Modulos.Compras:
+                    MenuCompras.Menu(allLists);
                     break;
             }
         }

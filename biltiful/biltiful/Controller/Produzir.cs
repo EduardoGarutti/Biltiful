@@ -72,4 +72,14 @@ public class Produzir()
         }
 
     }
+
+    public static void ImprimirProducoes(List<Producao> producoes)
+    {
+        Consultar.Consulta(producoes);
+    }
+
+    public static void ImprimirHistorico(List<ItemProducao> itens)
+    {
+        Consultar.Consulta(itens);
+    }
 }
