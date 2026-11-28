@@ -1,60 +1,55 @@
 ﻿
-namespace biltiful
-
+public class Vender
 {
-    public class VendasMenu
+    public static void Cadastrar(List<Venda> vendas, List<Cliente> clientes, List<string> inadimplentes)
     {
+        List<ItemVenda> itemVendas = ItemVenda.CarregarItensVenda("");
 
-
-        public static void Cadastrar(List<Venda> vendas, List<Cliente> clientes, List<string> inadimplentes)
+        int quantidadeDeProdutos = 0;
+        bool usuarioQuerContinuar = true;
+        try
         {
-            List<ItemVenda> itemVendas = ItemVenda.CarregarItensVenda("");
+            Console.WriteLine("Digite o CPF do cliente");
+            string cpf = Console.ReadLine();
 
-            int quantidadeDeProdutos = 0;
-            bool usuarioQuerContinuar = true;
-            try
+            if (Cliente.LocalizarCliente(clientes, cpf) == -1)
             {
-                Console.WriteLine("Digite o CPF do cliente");
-                string cpf = Console.ReadLine();
+                throw new Exception("Cliente não encontrando");
+            }
+            if (Banidos.Localizar(inadimplentes, cpf))
+            {
+                throw new Exception("Cliente esta banido");
+            }
 
-                if (Cliente.LocalizarCliente(clientes, cpf) == -1)
-                {
-                    throw new Exception("Cliente não encontrando");
-                }
-                if (Banidos.Localizar(inadimplentes, cpf))
-                {
-                    throw new Exception("Cliente esta banido");
-                }
-
-                List<Produto> produtos = Produto.ProdutoAtivos();
-                foreach (Produto prod in produtos)
-                {
-                    Console.WriteLine(prod);
-                }
+            List<Produto> produtos = Produto.ProdutoAtivos();
+            foreach (Produto prod in produtos)
+            {
+                Console.WriteLine(prod);
+            }
 
                 decimal valorDaVenda = 0;
                 List<ItemVenda> produtosDaCompra = new List<ItemVenda>();
 
-                do
-                {
-                    Console.WriteLine("Digite o codigo de barra");
-                    string codigoDeBarra = Console.ReadLine();
+            do
+            {
+                Console.WriteLine("Digite o codigo de barra");
+                string codigoDeBarra = Console.ReadLine();
 
-                    int indiceProd = Produto.LocalizarProduto(produtos, codigoDeBarra);
+                int indiceProd = Produto.LocalizarProduto(produtos, codigoDeBarra);
 
                     if (indiceProd == -1)
                     {
                         throw new Exception("Produto não encontrado");
                     }
 
-                    Console.WriteLine("Quantidade de venda");
-                    int quantVenda = int.Parse(Console.ReadLine());
+                Console.WriteLine("Quantidade de venda");
+                int quantVenda = int.Parse(Console.ReadLine());
 
-                    if(quantVenda <= 0)
-                    {
-                        throw new Exception("Compra não pode ser menor que 0");
+                if (quantVenda <= 0)
+                {
+                    throw new Exception("Compra não pode ser menor que 0");
 
-                    }
+                }
 
                   
                     if (quantidadeDeProdutos < 3) {
@@ -77,9 +72,9 @@ namespace biltiful
 
                     produtosDaCompra.Add(produtoAtualDaCompra);
 
-                } while (quantidadeDeProdutos < 3 || usuarioQuerContinuar);
+            } while (quantidadeDeProdutos < 3 || usuarioQuerContinuar);
 
-                Venda vendaAtual = Venda.CadastrarVenda(clientes, cpf, valorDaVenda);
+            Venda vendaAtual = Venda.CadastrarVenda(clientes, cpf, valorDaVenda);
 
                 foreach (ItemVenda item in produtosDaCompra) {
 
@@ -100,36 +95,27 @@ namespace biltiful
             }
         }
 
-        public static void Localizar(List<Venda> vendas)
+    public static void Localizar(List<Venda> vendas)
+    {
+        try
         {
-            try
+            Console.WriteLine("Digite o ID da venda que deseja localizar");
+            int idvenda = int.Parse(Console.ReadLine());
+            int indiceVenda = Venda.LocalizarVenda(vendas, idvenda);
+            Console.WriteLine(vendas[indiceVenda]);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Erro: " + ex.Message);
+            if (Utils.TentarNovamente())
             {
-                Console.WriteLine("Digite o ID da venda que deseja localizar");
-                int idvenda = int.Parse(Console.ReadLine());
-                int indiceVenda = Venda.LocalizarVenda(vendas, idvenda);
-                Console.WriteLine(vendas[indiceVenda]);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("Erro: " + ex.Message);
-                if (Utils.TentarNovamente())
-                {
-                    Localizar(vendas);
-                }
+                Localizar(vendas);
             }
         }
+    }
 
-        public static void Salvar(List<Venda> vendas, string arquivo)
-        {
-            try
-            {
-                Console.WriteLine("Iniciando processo de registro");
-                Venda.GravarNoArquivo(vendas, arquivo);
-            }
-            catch
-            {
-
-            }
-        }
+    public static void ImprimirVendas(List<Venda> vendas)
+    {
+        Consultar.Consulta(vendas);
     }
 }

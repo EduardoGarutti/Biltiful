@@ -1,13 +1,8 @@
-﻿public class MateriaPrima
+﻿public class MateriaPrima : EntidadeBase
 {
 
     public string Id { get; set; }
     public string Nome { get; set; }
-    public DateOnly UltimaCompra { get; set; }
-    public DateOnly DataCadastro { get; set; }
-    public ESituacao Situacao { get; set; }
-
-    
     public MateriaPrima()
     {
 
@@ -20,16 +15,18 @@
         } while (LocalizarMateria(CarregarMateriaPrima(), Id) > 0);
         
         SetNome(nome);
-        DataCadastro = DateOnly.FromDateTime(DateTime.Now);
-        UltimaCompra = DataCadastro;
+        DataCadastro = DateTime.Now;
+        DataUltimaCompra = DataCadastro;
         Situacao = ESituacao.A;
 
     }
+    public MateriaPrima(string id, string nome)
+    {
+        this.Id = id;
+        SetNome(nome);
+    }
 
-
-    public static readonly string filePath = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "dats", "materiaPrima.dat");
-
-
+    public static readonly string filePath = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Data", "materiaPrima.dat");
     public static List<MateriaPrima> CarregarMateriaPrima() //retorna todos as materias primas, ativas e inativas
     {
 
@@ -44,8 +41,8 @@
 
             m.Nome = linha.Substring(0, 20);
             m.Id = linha.Substring(20, 6);
-            m.DataCadastro = DateOnly.Parse(linha.Substring(26, 10));
-            m.UltimaCompra = DateOnly.Parse(linha.Substring(36, 10));
+            m.DataCadastro = DateTime.Parse(linha.Substring(26, 10));
+            m.DataUltimaCompra = DateTime.Parse(linha.Substring(36, 10));
             m.Situacao = Enum.Parse<ESituacao>(linha.Substring(46, 1));
 
             lista.Add(m);
@@ -55,8 +52,6 @@
         return lista;
 
     }
-
-
     public static MateriaPrima CadastrarMateriaPrima(List<MateriaPrima> materias, string nome)
     {
 
@@ -72,9 +67,6 @@
             return materiaPrima;
 
     }
-
-
-
     public static int LocalizarMateria(List<MateriaPrima> materias, string id)
     {
         foreach (var materia in materias)
@@ -87,8 +79,6 @@
 
         return -1;
     }
-
-
     public static List<MateriaPrima> ListarMateriasPrimasAtivas(List<MateriaPrima> materias)
     {
         var ativas = new List<MateriaPrima>();
@@ -103,8 +93,6 @@
 
         return ativas;
     }
-
-
     public static List<MateriaPrima> ListarMateriasPrimasInativas(List<MateriaPrima> materias)
     {
         var ativas = new List<MateriaPrima>();
@@ -119,31 +107,11 @@
 
         return ativas;
     }
-
-
-    public void AlterarSituacao(string id)
+    
+    public static MateriaPrima EditarMateriaPrima(string id, string novoNome)
     {
-        var lista = CarregarMateriaPrima();
-
-        foreach (var item in lista)
-        {
-            if (item.Id == id)
-            {
-
-                if (Situacao == ESituacao.A)
-                {
-                    Situacao = ESituacao.I;
-                }
-                else
-                {
-                    Situacao = ESituacao.A;
-                }
-            }
-        }
-
-
+        return new MateriaPrima(id, novoNome);
     }
-
     void SetNome(string nome)
     {
         if (string.IsNullOrWhiteSpace(nome))
@@ -158,7 +126,6 @@
         Nome = nome;
 
     }
-
     public static void GravarNoArquivo(List<MateriaPrima> materias)
     {
 
@@ -173,22 +140,17 @@
         writer.Close();
 
     }
-
     public string ToFile()
     {
-        return $"{Nome.PadRight(20)}{Id}{DataCadastro}{UltimaCompra}{Situacao}";
+        return $"{Nome.PadRight(20)}{Id}{DataCadastro}{DataUltimaCompra}{Situacao}";
     }
-
-
-
-
     public override string ToString()
     {
         return $"""
             Nome Matéria-Prima: {Nome}
             Id: {Id}
             Data de Cadastro: {DataCadastro}
-            Data da última Compra: {UltimaCompra}
+            Data da última Compra: {DataUltimaCompra}
             Situação: {Situacao}
             """;
     }

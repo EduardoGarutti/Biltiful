@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 
 public class Compra : TransacaoComercial
 {
+    public static string CaminhoArquivo = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Data", "Compra.dat"));
     // Armazena o CNPJ do fornecedor responsável pela compra.
     public string Fornecedor { get; private set; }
 
@@ -95,11 +96,11 @@ public class Compra : TransacaoComercial
 
     // Grava todas as compras no arquivo com campos de tamanho fixo.
     public static void GravarNoArquivo(
-        List<Compra> compras, string caminhoArquivo)
+        List<Compra> compras)
     {
         // O using garante o descarte do StreamWriter
         // ao finalizar a operação.
-        using (StreamWriter sw = new StreamWriter(caminhoArquivo))
+        using (StreamWriter sw = new StreamWriter(CaminhoArquivo))
         {
             foreach (Compra compra in compras)
             {
@@ -122,18 +123,18 @@ public class Compra : TransacaoComercial
     }
 
     // Carrega as compras gravadas no arquivo.
-    public static List<Compra> CarregarCompras(string caminhoArquivo)
+    public static List<Compra> CarregarCompras()
     {
         // A lista será preenchida com os objetos recuperados do arquivo.
         List<Compra> compras = new List<Compra>();
 
         // Caso o arquivo não exista, retorna uma lista vazia.
-        if (!File.Exists(caminhoArquivo))
+        if (!File.Exists(CaminhoArquivo))
         {
             return compras;
         }
 
-        using (StreamReader sr = new StreamReader(caminhoArquivo))
+        using (StreamReader sr = new StreamReader(CaminhoArquivo))
         {
             string? linha;
 
