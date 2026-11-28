@@ -13,7 +13,7 @@ public class Produto
 
     private static readonly CultureInfo ptBR = new CultureInfo("pt-BR"); //pedi pro amigão para poder formatar com 000,00
 
-    public static readonly string filePath = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "dats", "produto.dat"); //sobe 3 niveis de pasta a partir do do bin do projeto
+    public static readonly string filePath = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Data", "produto.dat"); //sobe 3 niveis de pasta a partir do do bin do projeto
 
     public Produto()
     {
@@ -102,7 +102,7 @@ public class Produto
 
         var produto = new Produto(nome, valorVenda, codigoBarras);
 
-        File.AppendAllText(filePath, produto.ToStringFile() + Environment.NewLine);
+        //File.AppendAllText(filePath, produto.ToStringFile() + Environment.NewLine);
 
         return produto;
 
@@ -174,15 +174,10 @@ public class Produto
 
         if (nome.Length > 20)
         {
-            nome = nome.Substring(0, 20); // subtrai os caracteres restantes no nome se ele passar de 20
+            throw new Exception("nome não pode ultrapassar 20 caracteres");
+        }
 
-            this.Nome = nome;
-        }
-        else
-        {
-            nome = nome.PadRight(20);
-            this.Nome = nome;
-        }
+        Nome = nome;
 
     }
 
@@ -196,9 +191,24 @@ public class Produto
             
     }
 
-    public string ToStringFile()
+    public static void GravarNoArquivo(List<Produto> produtos)
     {
-        return $"{Nome}{ValorVenda.ToString("000.00", ptBR)}{CodigoBarras}{UltimaVenda}{DataCadastro}{Situacao}";
+
+        var writer = new StreamWriter(filePath, true);
+        File.WriteAllText(filePath, "");
+        foreach (var produto in produtos)
+        {
+            string informacoes = produto.ToFile();
+            writer.WriteLine(informacoes);
+        }
+
+        writer.Close();
+
+    }
+
+    public string ToFile()
+    {
+        return $"{Nome.PadRight(20)}{ValorVenda.ToString("000.00", ptBR)}{CodigoBarras}{UltimaVenda}{DataCadastro}{Situacao}";
     }
 
 

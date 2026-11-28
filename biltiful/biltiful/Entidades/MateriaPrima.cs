@@ -6,8 +6,6 @@
     public DateOnly UltimaCompra { get; set; }
     public DateOnly DataCadastro { get; set; }
     public ESituacao Situacao { get; set; }
-
-    
     public MateriaPrima()
     {
 
@@ -26,10 +24,7 @@
 
     }
 
-
-    public static readonly string filePath = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "dats", "materiaPrima.dat");
-
-
+    public static readonly string filePath = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Data", "materiaPrima.dat");
     public static List<MateriaPrima> CarregarMateriaPrima() //retorna todos as materias primas, ativas e inativas
     {
 
@@ -55,8 +50,6 @@
         return lista;
 
     }
-
-
     public static MateriaPrima CadastrarMateriaPrima(List<MateriaPrima> materias, string nome)
     {
 
@@ -64,14 +57,14 @@
 
         materiaPrima = new MateriaPrima(nome);
         
-            File.AppendAllText(filePath, materiaPrima.ToStringFile() + Environment.NewLine);
+            //File.AppendAllText(filePath, materiaPrima.ToStringFile() + Environment.NewLine);
+            //estava lendo o arquivo e salvando o novo elemento no final dele, mas alterei
+            //para o padrão do projeto de salvar em uma lista 
+
 
             return materiaPrima;
 
     }
-
-
-
     public static int LocalizarMateria(List<MateriaPrima> materias, string id)
     {
         foreach (var materia in materias)
@@ -84,8 +77,6 @@
 
         return -1;
     }
-
-
     public static List<MateriaPrima> ListarMateriasPrimasAtivas(List<MateriaPrima> materias)
     {
         var ativas = new List<MateriaPrima>();
@@ -100,8 +91,6 @@
 
         return ativas;
     }
-
-
     public static List<MateriaPrima> ListarMateriasPrimasInativas(List<MateriaPrima> materias)
     {
         var ativas = new List<MateriaPrima>();
@@ -116,8 +105,6 @@
 
         return ativas;
     }
-
-
     public void AlterarSituacao(string id)
     {
         var lista = CarregarMateriaPrima();
@@ -140,7 +127,6 @@
 
 
     }
-
     void SetNome(string nome)
     {
         if (string.IsNullOrWhiteSpace(nome))
@@ -148,23 +134,31 @@
 
         if (nome.Length > 20)
         {
-            nome = nome.Substring(0, 20); // subtrai os caracteres restantes no nome se ele passar de 20
+            throw new Exception("nome não pode ultrapassar 20 caracteres");
 
-            this.Nome = nome;
         }
-        else
-        {
-            nome = nome.PadRight(20);
-            this.Nome = nome;
-        }
+
+        Nome = nome;
 
     }
-
-    public string ToStringFile()
+    public static void GravarNoArquivo(List<MateriaPrima> materias)
     {
-        return $"{Nome}{Id}{DataCadastro}{UltimaCompra}{Situacao}";
-    }
 
+        var writer = new StreamWriter(filePath, true);
+        File.WriteAllText(filePath, "");
+        foreach(var materia in materias)
+        {
+            string informacoes = materia.ToFile();
+            writer.WriteLine(informacoes);
+        }
+
+        writer.Close();
+
+    }
+    public string ToFile()
+    {
+        return $"{Nome.PadRight(20)}{Id}{DataCadastro}{UltimaCompra}{Situacao}";
+    }
     public override string ToString()
     {
         return $"""
