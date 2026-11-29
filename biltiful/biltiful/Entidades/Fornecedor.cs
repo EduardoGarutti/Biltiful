@@ -49,22 +49,33 @@ public class Fornecedor : EntidadeBase
     public static Fornecedor CadastrarFornecedor(List<Fornecedor> lista, string cnpj, string razaoSocial, DateTime abertura, bool Editando = false)
     {
         //Remoção de possíveis espaçoes e caracteres especiais para garantir padronizãção de tamanho e formato
-        cnpj = Regex.Replace(cnpj, @"\.||\/||\-", "").TrimEnd().TrimStart();
+        cnpj = cnpj.TrimEnd().TrimStart();
         razaoSocial = razaoSocial.TrimEnd().TrimStart();
-
-        //Se já existir um fornecedor com esse CNPJ e a ação não é de edição mas criação, retorna uma exceção
-        if (LocalizarFornecedor(lista, cnpj) != -1 && !Editando) throw new Exception("Já existe um fornecedor com esse CNPJ");
-        //Se não existir um fornecedor com esse CNPJ e a ação for de edição, retorna uma exceção
-        if (LocalizarFornecedor(lista, cnpj) == -1 && Editando) throw new Exception("Não existe um fornecedor com esse CNPJ");
 
         ValidarCNPJ(cnpj);
         ValidarNome(razaoSocial);
         ValidarData(abertura);
 
-        //Remove todos os caracteres especiais para então instanciar um objeto 
-        cnpj = Regex.Replace(cnpj, @"\.||\/||\-", "");
+        cnpj = Regex.Replace(cnpj, @"[./-]", "");
 
-        return new Fornecedor(cnpj, razaoSocial, abertura);
+        int indiceDoPossivelFornecedorExistente = LocalizarFornecedor(lista, cnpj);
+
+        //Se já existir um fornecedor com esse CNPJ e a ação não é de edição mas criação, retorna uma exceção
+        if (indiceDoPossivelFornecedorExistente != -1 && !Editando) throw new Exception("Já existe um fornecedor com esse CNPJ");
+        //Se não existir um fornecedor com esse CNPJ e a ação for de edição, retorna uma exceção
+        if (indiceDoPossivelFornecedorExistente == -1 && Editando) throw new Exception("Não existe um fornecedor com esse CNPJ");
+
+
+        Fornecedor novoFornecedor = new Fornecedor(cnpj, razaoSocial, abertura);
+
+        if (Editando)
+        {
+            novoFornecedor.DataUltimaCompra = lista[indiceDoPossivelFornecedorExistente].DataUltimaCompra;
+            novoFornecedor.DataCadastro = lista[indiceDoPossivelFornecedorExistente].DataCadastro;
+            novoFornecedor.Situacao = lista[indiceDoPossivelFornecedorExistente].Situacao;
+        }
+
+        return novoFornecedor;
     }
 
     public static int LocalizarFornecedor(List<Fornecedor> lista, string cnpj)
@@ -111,8 +122,7 @@ public class Fornecedor : EntidadeBase
                                              $"{fornecedor.DataCadastro.ToString("dd/MM/yyyy")}" +
                                              $"{fornecedor.Situacao}";
 
-            writer.WriteLine(informacoesDoFornecedor);
-
+            listaASerGravada.Add(informacoesDoFornecedor);
         }
         writer.Close();
     }
@@ -136,8 +146,10 @@ public class Fornecedor : EntidadeBase
         bool EhValido = Regex.IsMatch(cnpj, @"^\d{2}\.?\d{3}\.?\d{3}\/?\d{4}\-?\d{2}$");
         if (!EhValido) throw new Exception("O CNPJ não está no formato correto");
 
+        cnpj = Regex.Replace(cnpj, @"[./-]", "");
+
         //Pega os 12 dígitos antes do traço e verifica se eles são todos iguais
-        string digitosIniciais = Regex.Replace(cnpj[0..15], @"\.||\/", "");
+        string digitosIniciais = cnpj[0..12];
 
         for (int n = 1; n < digitosIniciais.Length; n++)
         {
@@ -154,7 +166,7 @@ public class Fornecedor : EntidadeBase
 
         if (!EhValido) throw new Exception("O CNPJ não é válido! Todos os primeiros 12 dígitos são iguais");
 
-        string digitosFinais = cnpj[16..];
+        string digitosFinais = cnpj[12..];
         int soma;
         int indiceDigitosIniciais;
         int indiceNumerosFinais = 0;
@@ -194,7 +206,7 @@ public class Fornecedor : EntidadeBase
             }
 
             //Verifica se os 2 últimos dígitos correspondem aos outros 12 de acordo com a fórmula
-            if (digitosFinais[indiceNumerosFinais] != cnpj[16 + indiceNumerosFinais]) throw new Exception("O CPF não é válido! Os dígitos verificadores não correspondem aos 9 primeiros");
+            if (digitosFinais[indiceNumerosFinais] != cnpj[12 + indiceNumerosFinais]) throw new Exception("O CNPJ não é válido! Os dígitos verificadores não correspondem aos 12 primeiros");
 
             //Adiciona o primeiro dígito(e também o segundo, mas não importa) pós traço já validado aos dígitos que serão usados para validação 
             digitosIniciais += digitosFinais[indiceNumerosFinais];

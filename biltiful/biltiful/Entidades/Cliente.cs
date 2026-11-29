@@ -50,6 +50,7 @@ public class Cliente : EntidadeBase
 
     public static Cliente CadastrarCliente(List<Cliente> lista, string cpf, string nome, DateTime nascimento, char sexo, bool Editando = false)
     {
+
         //Remoção de possíveis espaçoes e caracteres especiais para garantir padronizãção de tamanho e formato
         cpf = cpf.TrimEnd().TrimStart();
         nome = nome.TrimEnd().TrimStart();
@@ -65,15 +66,31 @@ public class Cliente : EntidadeBase
         ValidarData(nascimento);
         ValidarSexo(sexo);
 
-        //Remove todos os caracteres especiais para então instanciar um objeto 
-        cpf = Regex.Replace(cpf, @"\.||\-", "");
+        cpf = Regex.Replace(cpf, @"[.-]", "");
+
+        int indiceDoPossivelClienteExistente = LocalizarCliente(lista, cpf);
+
+        //Se já existir um cliente com esse CPF e a ação não é de edição mas criação, retorna uma exceção
+        if (indiceDoPossivelClienteExistente != -1 && !Editando) throw new Exception("Já existe um cliente com esse CPF");
+        //Se não existir um cliente com esse CPF e a ação for de edição, retorna uma exceção
+        if (indiceDoPossivelClienteExistente == -1 && Editando) throw new Exception("Não existe um cliente com esse CPF");
 
 
-        return new Cliente(cpf, nome, nascimento, sexo);
+        Cliente novoCliente = new Cliente(cpf, nome, nascimento, sexo);
+
+        if (Editando)
+        {
+            novoCliente.DataUltimaCompra = lista[indiceDoPossivelClienteExistente].DataUltimaCompra;
+            novoCliente.DataCadastro = lista[indiceDoPossivelClienteExistente].DataCadastro;
+            novoCliente.Situacao = lista[indiceDoPossivelClienteExistente].Situacao;
+        }
+
+        return novoCliente;
     }
 
     public static int LocalizarCliente(List<Cliente> lista, string cpf)
     {
+
         //Verifica se já há um cliente com o CPF informado
         Cliente? clienteComCPFExistente = lista.Find(cliente => cliente.CPF == cpf);
 
@@ -84,8 +101,9 @@ public class Cliente : EntidadeBase
 
     public static Cliente EditarCliente(List<Cliente> lista, string cpf, string novoNome, DateTime novaDataNascimento, char novoSexo)
     {
-        //Autoexplicativo
+        
         return CadastrarCliente(lista, cpf, novoNome, novaDataNascimento, novoSexo, true);
+
     }
 
     public static void GravarNoArquivo(List<Cliente> clientes)
@@ -103,8 +121,8 @@ public class Cliente : EntidadeBase
                                           $"{cliente.DataCadastro.ToString("dd/MM/yyyy")}" +
                                           $"{cliente.Situacao}";
 
-            writer.WriteLine(informacoesDoCliente);
             
+            listaASerGravada.Add(informacoesDoCliente);
         }
         writer.Close();
     }
@@ -206,7 +224,7 @@ public class Cliente : EntidadeBase
 
     public override string ToString()
     {
-        return $"CPF: {this.CPF}\nNome: {this.Nome}\nData de nascimento: {this.DataNascimento}\nSexo: {this.Sexo}\nData do cadastro: {this.DataCadastro}\nData da última compra: {this.DataUltimaCompra}\nSituação: {this.Situacao}";
+        return $"CPF: {this.CPF}\nNome: {this.Nome}\nData de nascimento: {this.DataNascimento.Date}\nSexo: {this.Sexo}\nData do cadastro: {this.DataCadastro.Date}\nData da última compra: {this.DataUltimaCompra.Date}\nSituação: {this.Situacao}";
     }
 
 }
