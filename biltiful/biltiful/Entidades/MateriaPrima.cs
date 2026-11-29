@@ -129,7 +129,7 @@
     public static void GravarNoArquivo(List<MateriaPrima> materias)
     {
 
-        var writer = new StreamWriter(filePath, true);
+        var writer = new StreamWriter(filePath);
         File.WriteAllText(filePath, "");
         foreach(var materia in materias)
         {

@@ -93,6 +93,8 @@ public class Cliente : EntidadeBase
         //Substitui o conteudo do arquivo pela nova lista
         var writer = new StreamWriter(CaminhoArquivo);
 
+        //Limpa o arquivo
+        File.WriteAllText(CaminhoArquivo, "");
         //Para cada objeto cliente na lista, pega suas propriedades e coloca formatado numa string que vai representar sua linha no arquivo e então adiciona no arquivo
         foreach (var cliente in clientes)
         {

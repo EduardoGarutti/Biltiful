@@ -100,7 +100,7 @@ public class Fornecedor : EntidadeBase
     public static void GravarNoArquivo(List<Fornecedor> fornecedores)
     {
         //Cria um fluxo de escrita habilitado para adicionar ao invés de substituir
-        var writer = new StreamWriter(CaminhoArquivo, true);
+        var writer = new StreamWriter(CaminhoArquivo);
         //Limpa o arquivo
         File.WriteAllText(CaminhoArquivo, "");
 

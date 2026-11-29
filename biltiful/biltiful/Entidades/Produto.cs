@@ -170,7 +170,7 @@ public class Produto : EntidadeBase
     public static void GravarNoArquivo(List<Produto> produtos)
     {
 
-        var writer = new StreamWriter(filePath, true);
+        var writer = new StreamWriter(filePath);
         File.WriteAllText(filePath, "");
         foreach (var produto in produtos)
         {
