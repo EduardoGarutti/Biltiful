@@ -3,7 +3,7 @@
     public static void RealizarCompra(
       List<Fornecedor> fornecedores,
       List<Compra> compras,
-      List<Bloqueados> bloqueados,
+      List<string> bloqueados,
       List<MateriaPrima> materiasPrimas,
       List<ItemCompra> itensCompra)
     {
@@ -81,6 +81,11 @@
                 itensCompra.Add(item);
             }
 
+            // Persiste as compras e seus respectivos itens.
+            Compra.GravarNoArquivo(compras, "Compra.dat");
+            ItemCompra.GravarNoArquivo(itensCompra, "ItemCompra.dat");
+
+
             // Informa que todos os itens foram cadastrados com sucesso.
             Console.WriteLine("\nCompra realizada com sucesso!");
 
@@ -115,4 +120,3 @@
         }
     }
 }
-
