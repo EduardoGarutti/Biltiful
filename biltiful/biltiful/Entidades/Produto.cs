@@ -247,7 +247,7 @@ public class Produto : EntidadeBase
     public override string ToString()
     {
         return $"""
-            Nome Matéria-Prima: {Nome}
+            Nome do Produto: {Nome}
             Valor: R$ {ValorVenda}
             Código de Barras: {CodigoBarras}
             Data de Cadastro: {DataCadastro}
