@@ -91,10 +91,7 @@ public class Cliente : EntidadeBase
     public static void GravarNoArquivo(List<Cliente> clientes)
     {
         //Substitui o conteudo do arquivo pela nova lista
-        var writer = new StreamWriter(CaminhoArquivo);
-
-        //Limpa o arquivo
-        File.WriteAllText(CaminhoArquivo, "");
+        using var writer = new StreamWriter(CaminhoArquivo);
         //Para cada objeto cliente na lista, pega suas propriedades e coloca formatado numa string que vai representar sua linha no arquivo e então adiciona no arquivo
         foreach (var cliente in clientes)
         {
@@ -109,7 +106,6 @@ public class Cliente : EntidadeBase
             writer.WriteLine(informacoesDoCliente);
             
         }
-
         writer.Close();
     }
 
@@ -139,7 +135,7 @@ public class Cliente : EntidadeBase
 
     public static bool ValidarCPF(string cpf)
     {
-        bool EhValido;
+        bool EhValido = true;
 
         //remove todos os caracteres que não são numeros do CPF
         cpf = Regex.Replace(cpf, @"\D", "");
