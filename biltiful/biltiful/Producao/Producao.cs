@@ -1,6 +1,6 @@
 ﻿public class Producao
 {
-    public static string CaminhoArquivo = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Dats", "Producao.dat"));
+    public static string CaminhoArquivo = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Data", "Producao.dat"));
     public static int Contador = 1;
     public int Id { get; private set; } //99.999 5 dig
     public DateTime DataProducao { get; private set; } //dd/mm/yyyy
@@ -80,17 +80,17 @@
         }
     }
 
-    public static (Producao?,List<ItemProducao> itensProducao) CadastrarProducao(List<Producao> producoes, string produtoId, int quantidade,string materiaPrimaId,int quantidadeMateriaPrima)
+    public static Producao? CadastrarProducao(List<Producao> producoes, string produtoId, int quantidade)
     {
         try
         {
             int id = 1;
 
-            foreach (Producao producao in producoes)
+            foreach (Producao producao1 in producoes)
             {
-                if (producao.Id >= id)
+                if (producao1.Id >= id)
                 {
-                    id = producao.Id + 1;
+                    id = producao1.Id + 1;
                 }
             }
 
@@ -104,9 +104,7 @@
             }
             Producao producao = new Producao(id, produtoId, quantidade);
 
-            var itensProducao =ItemProducao.CadastrarItemProducao(producao,materiaPrimaId, quantidadeMateriaPrima, quantidade);
-
-            return (producao, itensProducao);
+            return (producao);
         }
         catch (Exception e)
         {
@@ -208,4 +206,8 @@
             + quantidade.PadRight(5); ;
     }
 
+    public override string ToString()
+    {
+        return $"Id: {Id}\nData Produção: {DataProducao}\nCódigo do Produto: {Produto}\nQuantidade: {Quantidade}";
+    }
 }

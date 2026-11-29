@@ -1,4 +1,6 @@
-﻿public class Comprar()
+﻿using biltiful.Services;
+
+public class Comprar()
 {
     public static void RealizarCompra(
       List<Fornecedor> fornecedores,
@@ -21,10 +23,10 @@
             // existência do fornecedor, situação, bloqueio e tempo de abertura.
             // Após as validações, gera o ID e retorna uma nova Compra.
             compra = Compra.CadastrarCompra(
-                compras,
+                allLists.Compras,
                 cnpj,
-                fornecedores,
-                bloqueados
+                allLists.Fornecedores,
+                allLists.Bloqueados
             );
 
             // Solicita a quantidade de itens que farão parte da compra.
@@ -41,7 +43,7 @@
             // Adiciona a compra à lista de compras.
             // Isso permite que CadastrarItemCompra localize a compra
             // pelo seu ID e atualize posteriormente seu valor total.
-            compras.Add(compra);
+            allLists.Compras.Add(compra);
 
             // Executa o cadastro individual de cada item da compra.
             for (int i = 0; i < quantidadeItens; i++)
@@ -68,9 +70,9 @@
                 //
                 // O método também atualiza o valor total da compra.
                 ItemCompra item = ItemCompra.CadastrarItemCompra(
-                    itensCompra,
-                    compras,
-                    materiasPrimas,
+                    allLists.ItensCompra,
+                    allLists.Compras,
+                    allLists.MateriasPrimas,
                     compra.Id,
                     materiaPrimaId,
                     quantidade,
@@ -78,7 +80,7 @@
                 );
 
                 // Adiciona o item validado à lista de itens das compras.
-                itensCompra.Add(item);
+                allLists.ItensCompra.Add(item);
             }
 
             // Persiste as compras e seus respectivos itens.
@@ -92,31 +94,20 @@
             // Exibe os dados da compra utilizando seu ToString().
             Console.WriteLine(compra);
 
-            // Percorre a lista que contém os itens de todas as compras.
-            foreach (var item in itensCompra)
-            {
-                // Exibe somente os itens pertencentes à compra atual.
-                if (item.Id == compra.Id)
-                {
-                    Console.WriteLine(item);
-                }
-            }
-        }
-        catch (Exception ex)
+            allLists.Compras.Add(Compra.CadastrarCompra(allLists.Compras, cnpj, allLists.Fornecedores, allLists.Bloqueados));
+        } catch(Exception e)
         {
-            // Verifica se a compra foi instanciada e adicionada à lista.
-            if (compra is not null && compras.Contains(compra))
+            Console.WriteLine("Erro: " + e.Message);
+            if (Utils.TentarNovamente())
             {
-                // Remove todos os itens vinculados à compra atual,
-                // evitando que uma compra incompleta permaneça na lista.
-                itensCompra.RemoveAll(item => item.Id == compra.Id);
-
-                // Remove a própria compra da lista.
-                compras.Remove(compra);
+                RealizarCompra(allLists);
             }
-
-            // Exibe a mensagem da exceção ocorrida durante a operação.
-            Console.WriteLine($"Erro: {ex.Message}");
         }
+        Console.WriteLine("Compra realizada com Sucesso!");
+    }
+
+    public static void ImprimirCompra(List<Compra> compras)
+    {
+        Consultar.Consulta(compras);
     }
 }
