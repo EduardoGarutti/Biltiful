@@ -135,7 +135,6 @@
 
             producoes.RemoveAt(indice);
             ItemProducao.ExcluirItemProducao(itensProducao, id);
-            SalvarArquivoProducao(producoes);
             return true;
         }
         catch (Exception e)
