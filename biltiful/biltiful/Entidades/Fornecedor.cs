@@ -30,14 +30,14 @@ public class Fornecedor : EntidadeBase
         foreach (var fornecedor in fornecedores)
         {
             string cnpj = fornecedor.Substring(0, 14);
-            string razaoSocial = fornecedor.Substring(14, 64).TrimEnd();
-            string abertura = fornecedor.Substring(64, 74);
+            string razaoSocial = fornecedor.Substring(14, 50).TrimEnd();
+            string abertura = fornecedor.Substring(64, 10);
 
             Fornecedor fornecedorCarregado = new Fornecedor(cnpj, razaoSocial, abertura);
 
             //Esses dados sãao inseridos após a instanciação pois não são atribuidos pelo construtor mas sim gerados automaticamente pela classe base, e são informações variaveis que são alteradas por outros métodos 
-            fornecedorCarregado.DataUltimaCompra = DateTime.ParseExact(fornecedor.Substring(74, 84), "dd/MM/yyyy", CultureInfo.InvariantCulture);
-            fornecedorCarregado.DataCadastro = DateTime.ParseExact(fornecedor.Substring(84, 94), "dd/MM/yyyy", CultureInfo.InvariantCulture);
+            fornecedorCarregado.DataUltimaCompra = DateTime.ParseExact(fornecedor.Substring(74, 10), "dd/MM/yyyy", CultureInfo.InvariantCulture);
+            fornecedorCarregado.DataCadastro = DateTime.ParseExact(fornecedor.Substring(84, 10), "dd/MM/yyyy", CultureInfo.InvariantCulture);
             fornecedorCarregado.Situacao = Enum.Parse<ESituacao>(fornecedor[94].ToString());
 
             listaFornecedores.Add(fornecedorCarregado);
@@ -100,9 +100,7 @@ public class Fornecedor : EntidadeBase
     public static void GravarNoArquivo(List<Fornecedor> fornecedores)
     {
         //Cria um fluxo de escrita habilitado para adicionar ao invés de substituir
-        var writer = new StreamWriter(CaminhoArquivo);
-        //Limpa o arquivo
-        File.WriteAllText(CaminhoArquivo, "");
+        using var writer = new StreamWriter(CaminhoArquivo);
 
         //Para cada objeto fornecedor na lista, pega suas propriedades e coloca formatado numa string que vai representar sua linha no arquivo e então adiciona no arquivo
         foreach (var fornecedor in fornecedores)
@@ -117,7 +115,6 @@ public class Fornecedor : EntidadeBase
             writer.WriteLine(informacoesDoFornecedor);
 
         }
-
         writer.Close();
     }
 
