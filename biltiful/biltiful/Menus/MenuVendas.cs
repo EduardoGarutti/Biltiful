@@ -20,7 +20,7 @@ public class MenuVendas()
             switch (escolha)
             {
                 case '1':
-                    Vender.Cadastrar(allLists.Vendas, allLists.Clientes, allLists.Inadimplentes);
+                    Vender.Cadastrar(allLists, allLists.Vendas, allLists.Clientes, allLists.Inadimplentes);
                     break;
                 case '2':
                     Vender.ImprimirVendas(allLists.Vendas);
