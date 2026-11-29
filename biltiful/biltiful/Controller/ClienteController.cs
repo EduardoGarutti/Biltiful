@@ -97,7 +97,7 @@ public static class ClienteController
                 }
             }
 
-            clientes.Add(Cliente.CadastrarCliente(clientes, cpf, nome, dataNasc, sexo));
+            clientes.Add(Cliente.CadastrarCliente(clientes, cpf, nome, dataNasc.ToString(), sexo));
         }
         catch (Exception e)
         {
@@ -187,7 +187,7 @@ public static class ClienteController
                         break;
                 }
             }
-            clientes[id] = Cliente.EditarCliente(clientes, cpf, nome, dataNasc, sexo);
+            clientes[id] = Cliente.EditarCliente(clientes, cpf, nome, dataNasc.ToString(), sexo);
         }
         catch (Exception e)
         {

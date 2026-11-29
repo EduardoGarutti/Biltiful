@@ -112,4 +112,9 @@
             Console.WriteLine("Erro: ");
         }
     }
+
+    public static void ImprimirVendas(List<Venda> vendas)
+    {
+        Consultar.Consulta(vendas);
+    }
 }

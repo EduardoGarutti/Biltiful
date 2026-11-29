@@ -28,6 +28,7 @@ public class SistemaService
 
         string pathInadimplentes = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Data", "Riscos.dat"));
         string pathBloqueados = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Data", "Bloqueados.dat"));
+        string pathCompras = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Data", "Compra.dat"));
         string pathVendas = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Data", "Venda.dat"));
         string pathItemCompra = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Data", "ItemCompra.dat"));
         string pathItemVenda = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Data", "ItemVenda.dat"));
@@ -36,7 +37,7 @@ public class SistemaService
         Fornecedores = Fornecedor.CarregarFornecedores();
         Producoes = Producao.CarregarProducoes();
         ItensProducao = ItemProducao.CarregarItemProducoes();
-        Compras = Compra.CarregarCompras();
+        Compras = Compra.CarregarCompras(pathCompras);
         ItensCompra = ItemCompra.CarregarItensCompra(pathItemCompra);
         Produtos = Produto.CarregarProdutos();
         MateriasPrimas = MateriaPrima.CarregarMateriaPrima();
@@ -50,6 +51,7 @@ public class SistemaService
     {
         string pathInadimplentes = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Data", "Riscos.dat"));
         string pathBloqueados = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Data", "Bloqueados.dat"));
+        string pathCompras = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Data", "Compra.dat"));
         string pathVendas = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Data", "Venda.dat"));
         string pathItemCompra = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Data", "ItemCompra.dat"));
         string pathItemVenda = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Data", "ItemVenda.dat"));
@@ -60,7 +62,7 @@ public class SistemaService
         MateriaPrima.GravarNoArquivo(MateriasPrimas);
         Producao.SalvarArquivoProducao(Producoes);
         ItemProducao.SalvarArquivoItemProducao(ItensProducao);
-        Compra.GravarNoArquivo(Compras);
+        Compra.GravarNoArquivo(Compras, pathCompras);
         ItemCompra.GravarNoArquivo(ItensCompra, pathItemCompra);
         Banidos.GravarNoArquivo(Inadimplentes, pathInadimplentes);
         Banidos.GravarNoArquivo(Bloqueados, pathBloqueados);
