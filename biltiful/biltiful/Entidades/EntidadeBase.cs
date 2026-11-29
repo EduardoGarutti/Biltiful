@@ -21,8 +21,15 @@ public abstract class EntidadeBase
     public static bool ValidarData(string data)
     {
         //Verifica se a string da data recebida correponde a 2 números, uma barra, 2 números, uma barra e 4 números
-        bool EhValido = Regex.IsMatch(data, @"^\d{2}\/\d{2}\/\d{4}$");
-        if (!EhValido) throw new Exception("Data ou formato inválido");
+        bool formatoValido = Regex.IsMatch(data, @"^\d{2}\/\d{2}\/\d{4}$");
+        if (!formatoValido) throw new Exception("Data com formato inválido");
+
+        bool dataExiste = DateTime.TryParse(data, out DateTime dataVerificada);
+        if (!dataExiste) throw new Exception("Essa data não existe");
+
+        bool dataFutura = DateTime.Now.Date < DateTime.Parse(data).Date;
+        if (dataFutura) throw new Exception("Essa data está no futuro, e acredito que você não seja um viajante do tempo");
+        
         return true;
 
     }
