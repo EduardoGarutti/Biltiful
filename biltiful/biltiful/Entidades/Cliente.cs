@@ -52,7 +52,7 @@ public class Cliente : EntidadeBase
     {
 
         //Remoção de possíveis espaçoes e caracteres especiais para garantir padronizãção de tamanho e formato
-        cpf = Regex.Replace(cpf, @"\.||\-", "").TrimEnd().TrimStart();
+        cpf = cpf.TrimEnd().TrimStart();
         nome = nome.TrimEnd().TrimStart();
         nascimento = nascimento.TrimEnd().TrimStart();
         
@@ -61,13 +61,15 @@ public class Cliente : EntidadeBase
         ValidarData(nascimento);
         ValidarSexo(sexo);
 
+        cpf = Regex.Replace(cpf, @"[.-]", "");
+
         int indiceDoPossivelClienteExistente = LocalizarCliente(lista, cpf);
 
         //Se já existir um cliente com esse CPF e a ação não é de edição mas criação, retorna uma exceção
         if (indiceDoPossivelClienteExistente != -1 && !Editando) throw new Exception("Já existe um cliente com esse CPF");
         //Se não existir um cliente com esse CPF e a ação for de edição, retorna uma exceção
         if (indiceDoPossivelClienteExistente == -1 && Editando) throw new Exception("Não existe um cliente com esse CPF");
-        
+
 
         Cliente novoCliente = new Cliente(cpf, nome, nascimento, sexo);
 
@@ -103,11 +105,8 @@ public class Cliente : EntidadeBase
     {
 
         if (clientes.Count == 0) throw new Exception("Não existem clientes na lista passada para gravar no arquivo");
-
-        //Limpa o arquivo
-        File.WriteAllText(CaminhoArquivo, "");
-        //Cria um fluxo de escrita habilitado para adicionar ao invés de substituir
-        var writer = new StreamWriter(CaminhoArquivo, true);
+        
+        List<string> listaASerGravada = new List<string>();
 
         //Para cada objeto cliente na lista, pega suas propriedades e coloca formatado numa string que vai representar sua linha no arquivo e então adiciona no arquivo
         foreach (var cliente in clientes)
@@ -120,11 +119,12 @@ public class Cliente : EntidadeBase
                                           $"{cliente.DataCadastro.ToString("dd/MM/yyyy")}" +
                                           $"{cliente.Situacao}";
 
-            writer.WriteLine(informacoesDoCliente);
             
+            listaASerGravada.Add(informacoesDoCliente);
         }
 
-        writer.Close();
+
+        File.WriteAllLines(CaminhoArquivo, listaASerGravada);
     }
 
     public static bool EhMenorDeIdade(Cliente cliente)
@@ -155,7 +155,7 @@ public class Cliente : EntidadeBase
         bool EhValido = Regex.IsMatch(cpf, @"^(\d{3}\.?){2}\d{3}\-?\d{2}$");
         if (!EhValido) throw new Exception("O CPF não está no formato correto");
 
-        cpf = Regex.Replace(cpf, @"\.||\-", "");
+        cpf = Regex.Replace(cpf, @"[.-]", "");
 
         //Pega os 9 dígitos antes do traço e verifica se eles são todos iguais
         string digitosIniciais = cpf[0..9];
