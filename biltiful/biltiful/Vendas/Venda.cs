@@ -1,4 +1,6 @@
-﻿public class Venda
+﻿using System.Runtime.Intrinsics.X86;
+
+public class Venda
 {
     public int Id { get; set; } = 0;
     public DateTime Data { get; set; }
@@ -10,9 +12,9 @@
 
     }
 
-    public Venda(string clienteId, decimal valorTotal)
+    public Venda(List<Venda> vendas, string clienteId, decimal valorTotal)
     {
-        Id++;
+        Id = vendas.Count()+1;
         Data = DateTime.Now;
         ClienteId = clienteId;
         ValorTotal = valorTotal;
@@ -27,14 +29,23 @@
 
                 foreach (var venda in File.ReadAllLines(caminhoArquivo))
                 {
-                    Venda  v = new Venda();
+                    Venda v = new Venda();
+                    v.Id = int.Parse(venda.Substring(0, 5));
 
-                    v.Id = int.Parse(venda.Substring(0,5));
-                    v.Data = DateTime.Parse(venda.Substring(5, 13));
-                    v.ClienteId = venda.Substring(13, 24);
-                    v.ValorTotal = decimal.Parse(venda.Substring(24, 31));
-                   
-                    vendas.Add(v);                    
+                    v.Data = DateTime.ParseExact(
+                        venda.Substring(5, 10),
+                        "dd/MM/yyyy",
+                        System.Globalization.CultureInfo.InvariantCulture
+                    );
+
+                    v.ClienteId = venda.Substring(15, 11).Trim();
+
+                    v.ValorTotal = decimal.Parse(
+                        venda.Substring(26, 9),
+                        System.Globalization.CultureInfo.GetCultureInfo("pt-BR")
+                    );
+
+                    vendas.Add(v);
                 }
 
         }
@@ -46,7 +57,7 @@
 
     }
    
-    public static Venda CadastrarVenda(List<Cliente> clientes, string cpf, decimal valor)
+    public static Venda CadastrarVenda(List<Venda> vendas, List<Cliente> clientes, string cpf, decimal valor)
     {
        foreach(var cliente in clientes)
         {
@@ -56,7 +67,7 @@
                 {
                     throw new ArgumentException("Cliente menor de idade");
                 }
-                return new Venda(cpf, valor);
+                return new Venda(vendas, cpf, valor);
             }
         }
         throw new ArgumentException("Cliente nao encontrado");
@@ -74,7 +85,7 @@
         return -1;
     }
 
-    public void GravarNoArquivo(List<Venda> vendas, string caminhoArquivo)
+    public static void GravarNoArquivo(List<Venda> vendas, string caminhoArquivo)
     {
         try
         {
@@ -84,7 +95,12 @@
                 {
                     foreach(var venda in vendas)
                     {
-                        sw.WriteLine($"{venda.Id}, {venda.Data}, {venda.ClienteId}, {venda.ValorTotal}");
+                        sw.WriteLine(
+                        $"{venda.Id.ToString().PadLeft(5, '0')}" +
+                        $"{venda.Data.ToString("dd/MM/yyyy")}" +
+                        $"{venda.ClienteId.PadRight(11)}" +
+                        $"{venda.ValorTotal.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("pt-BR")).PadLeft(9)}"
+                    );
                     }
                 }
             }
@@ -96,8 +112,8 @@
         }
     }
 
-    public string ToString(Venda v)
+    public override string ToString()
     {
-        return $" Venda Id {v.Id}, Data Da venda{v.Data}, Cliente{v.ClienteId}, Valor Total {v.ValorTotal}";
+        return $" Venda Id: {Id}\nData Da venda:{Data}\nCliente Id:{ClienteId}\nValor Total: {ValorTotal}";
     }
 }
