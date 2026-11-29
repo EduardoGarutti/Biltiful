@@ -1,6 +1,6 @@
 ﻿public class ItemProducao
 {
-    public static string CaminhoArquivo = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Dats", "ItemProducao.dat"));
+    public static string CaminhoArquivo = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Data", "ItemProducao.dat"));
     public int Id { get; private set; } //99.999 5 dig
     public DateTime DataProducao { get; private set; } //dd/mm/yyyy
     public string MateriaPrima { get; private set; }// 6 dig
