@@ -10,11 +10,11 @@ public class Cliente : EntidadeBase
     public DateTime DataNascimento { get; set; }
     public char Sexo { get; set; }
 
-    public Cliente(string cpf, string nome, string dataNascimento, char sexo)
+    public Cliente(string cpf, string nome, DateTime dataNascimento, char sexo)
     {
         this.CPF = cpf;
         this.Nome = nome;
-        this.DataNascimento = DateTime.ParseExact(dataNascimento, "dd/MM/yyyy", CultureInfo.InvariantCulture); 
+        this.DataNascimento = dataNascimento;
         this.Sexo = sexo;
     }
 
@@ -32,7 +32,7 @@ public class Cliente : EntidadeBase
         {
             string cpf = cliente.Substring(0, 11);
             string nome = cliente.Substring(11, 50).TrimEnd();
-            string nascimento = cliente.Substring(61, 10);
+            DateTime nascimento = DateTime.Parse(cliente.Substring(61, 10));
             char sexo = cliente[71];
 
             Cliente clienteCarregado = new Cliente(cpf, nome, nascimento, sexo);
@@ -48,12 +48,12 @@ public class Cliente : EntidadeBase
         return listaClientes;
     }
 
-    public static Cliente CadastrarCliente(List<Cliente> lista, string cpf, string nome, string nascimento, char sexo, bool Editando = false)
+    public static Cliente CadastrarCliente(List<Cliente> lista, string cpf, string nome, DateTime nascimento, char sexo, bool Editando = false)
     {
         //Remoção de possíveis espaçoes e caracteres especiais para garantir padronizãção de tamanho e formato
         cpf = cpf.TrimEnd().TrimStart();
         nome = nome.TrimEnd().TrimStart();
-        nascimento = nascimento.TrimEnd().TrimStart();
+        
 
         //Se já existir um cliente com esse CPF e a ação não é de edição mas criação, retorna uma exceção
         if (LocalizarCliente(lista, cpf) != -1 && !Editando) throw new Exception("Já existe um cliente com esse CPF");
@@ -82,7 +82,7 @@ public class Cliente : EntidadeBase
         else return -1;
     }
 
-    public static Cliente EditarCliente(List<Cliente> lista, string cpf, string novoNome, string novaDataNascimento, char novoSexo)
+    public static Cliente EditarCliente(List<Cliente> lista, string cpf, string novoNome, DateTime novaDataNascimento, char novoSexo)
     {
         //Autoexplicativo
         return CadastrarCliente(lista, cpf, novoNome, novaDataNascimento, novoSexo, true);

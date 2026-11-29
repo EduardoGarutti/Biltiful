@@ -97,7 +97,7 @@
             Console.Write(item);
         try
         {
-            Console.Write("Informe a opção desejada: ");
+            Console.Write("\nInforme a opção desejada: ");
             return char.TryParse(Console.ReadLine(), out char option) ? option : '\0';
         }
         catch

@@ -73,7 +73,7 @@ public static class FornecedorController
                 entrada = Console.ReadLine();
             }
 
-            fornecedores.Add(Fornecedor.CadastrarFornecedor(fornecedores, cnpj, razaoSocial, dataAbertura.ToString()));
+            fornecedores.Add(Fornecedor.CadastrarFornecedor(fornecedores, cnpj, razaoSocial, dataAbertura));
         }
         catch (Exception e)
         {
@@ -135,7 +135,7 @@ public static class FornecedorController
             }
 
 
-            fornecedores[id] = Fornecedor.EditarFornecedor(fornecedores, cnpj, novaRazaoSocial, novaDataAbertura.ToString());
+            fornecedores[id] = Fornecedor.EditarFornecedor(fornecedores, cnpj, novaRazaoSocial, novaDataAbertura);
         } catch(Exception e)
         {
             Console.WriteLine("Erro: " + e.Message);
