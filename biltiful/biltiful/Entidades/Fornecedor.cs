@@ -122,7 +122,7 @@ public class Fornecedor : EntidadeBase
                                              $"{fornecedor.DataCadastro.ToString("dd/MM/yyyy")}" +
                                              $"{fornecedor.Situacao}";
 
-            listaASerGravada.Add(informacoesDoFornecedor);
+            writer.WriteLine(informacoesDoFornecedor);
         }
         writer.Close();
     }
@@ -220,5 +220,22 @@ public class Fornecedor : EntidadeBase
     public override string ToString()
     {
         return $"CNPJ: {this.CNPJ}\nRazão social: {this.RazaoSocial}\nData de abertura: {this.DataAbertura}\nData do cadastro: {this.DataCadastro}\nData da última compra: {this.DataUltimaCompra}\nSituação: {this.Situacao}";
+    }
+
+    public static List<Fornecedor> FornecedoresBloqueados(List<Fornecedor> fornecedores, List<string> cnpjBloqueado)
+    {
+        List<Fornecedor> fornecedoresBloqueados = new List<Fornecedor>();
+
+        foreach (var f in fornecedores)
+        {
+            foreach (var b in cnpjBloqueado)
+            {
+                if (b.Equals(f.CNPJ))
+                {
+                    fornecedoresBloqueados.Add(f);
+                }
+            }
+        }
+        return fornecedoresBloqueados;
     }
 }

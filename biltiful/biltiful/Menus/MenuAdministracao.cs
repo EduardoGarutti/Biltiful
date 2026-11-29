@@ -34,10 +34,10 @@ public class MenuAdministracao
                     MateriaPrimaController.GerenciarMateriaPrima(allLists);
                     break;
                 case '5':
-                    Consultar.Consulta(allLists.Inadimplentes);
+                    Consultar.Consulta(Cliente.ClientesInadimplentes(allLists.Clientes, allLists.Inadimplentes));
                     break;
                 case '6':
-                    Consultar.Consulta(allLists.Bloqueados);
+                    Consultar.Consulta(Fornecedor.FornecedoresBloqueados(allLists.Fornecedores, allLists.Bloqueados));
                     break;
                 case '0':
                     return;

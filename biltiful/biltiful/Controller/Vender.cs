@@ -112,18 +112,6 @@
             Console.WriteLine("Erro: ");
         }
     }
-
-<<<<<<<<< Temporary merge branch 1
-        public static void Salvar(List<Venda> vendas, string arquivo)
-        {
-            try
-            {
-                Console.WriteLine("Iniciando processo de registro");
-                Venda.GravarNoArquivo(vendas, arquivo);
-            }
-            catch
-            {
-
     public static void ImprimirVendas(List<Venda> vendas)
     {
         Consultar.Consulta(vendas);
