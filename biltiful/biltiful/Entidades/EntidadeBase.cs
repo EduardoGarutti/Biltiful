@@ -20,16 +20,23 @@ public abstract class EntidadeBase
 
     public static bool ValidarData(DateTime data)
     {
-        string dataConvertida = data.ToString("dd/MM/yyyy");
-        bool EhValido = Regex.IsMatch(dataConvertida, @"^\d{2}\/\d{2}\/\d{4}$");
-        if (!EhValido) throw new Exception("Data ou formato inválido");
+        if (data.Date > DateTime.Today)
+            throw new Exception("A data de nascimento do cliente não pode ser uma data futura!");
+
         return true;
 
     }
 
     public void AlterarSituacao()
     {
-        this.Situacao = ESituacao.I;
+        if(Situacao == ESituacao.A)
+        {
+            Situacao = ESituacao.I;
+        }
+        else
+        {
+            Situacao = ESituacao.A;
+        }
     }
 
 

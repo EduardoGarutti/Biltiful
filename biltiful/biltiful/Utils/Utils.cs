@@ -1,7 +1,4 @@
-﻿using biltiful.Producao;
-using System.Globalization;
-
-public static class Utils
+﻿public static class Utils
 {
 
     //A produção requisita a compra
@@ -44,15 +41,41 @@ public static class Utils
         return true;
     }
 
+    public static bool TemEstoque(List<ItemVenda> itemVenda, int qntRequisitada, List<Producao> producao, string idProduto)
+    {
+        int qntProduzida = 0;
+        foreach(var produto in producao)
+        {
+            if(produto.Produto.Equals(idProduto))
+                qntProduzida+= produto.Quantidade;
+        }
+
+        if(qntProduzida == 0)
+        {
+            return false;
+        }
+
+        int qntVendida = 0;
+        foreach(var vendas in itemVenda)
+        {
+            if(vendas.ProdutoId.Equals(idProduto))
+                qntVendida+= vendas.Quantidade;
+        }
+
+        if ((qntProduzida - qntVendida) - qntRequisitada < 0)
+            return false;
+        return true;
+
+    }
     //Função que valida e cria o diretório Dats
-    public static bool ValidarDats()
+    public static bool ValidarData()
     {
         //Concatena caminho + nome do diretório
-        string caminho = AppContext.BaseDirectory + "Dats";
+        string caminho = AppContext.BaseDirectory + "Data";
 
         try
         {
-            //Se o diretório não existe, cria um novo diretório Dats
+            //Se o diretório não existe, cria um novo diretório Data
             if (!Directory.Exists(caminho))
             {
                 Directory.CreateDirectory(caminho);
@@ -74,7 +97,7 @@ public static class Utils
             Console.Write(item);
         try
         {
-            Console.Write("Informe a opção desejada: ");
+            Console.Write("\nInforme a opção desejada: ");
             return char.TryParse(Console.ReadLine(), out char option) ? option : '\0';
         }
         catch
@@ -86,7 +109,7 @@ public static class Utils
     //Função que valida se aquele caminho existe
     public static bool ValidarCaminho(string caminhoDoArquivo)
     {
-        if (ValidarDats())
+        if (ValidarData())
         {
             if (!File.Exists(caminhoDoArquivo))
 
@@ -108,7 +131,7 @@ public static class Utils
         while (true)
         {
             var op = Utils.CriarMenu(new List<string>(){
-            "Deseja tentar o cadastro novamente?\n",
+            "Deseja tentar novamente?\n",
             "[1] - Sim\n",
             "[2] - Não"
     });
