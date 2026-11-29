@@ -140,7 +140,7 @@
     }
     public string ToFile()
     {
-        return $"{Nome.PadRight(20)}{Id}{DataCadastro}{DataUltimaCompra}{Situacao}";
+        return $"{Nome.PadRight(20)}{Id}{DataCadastro.ToString("dd/MM/yyyy")}{DataUltimaCompra.ToString("dd/MM/yyyy")}{Situacao}";
     }
     public override string ToString()
     {
