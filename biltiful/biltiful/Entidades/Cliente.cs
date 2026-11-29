@@ -90,10 +90,8 @@ public class Cliente : EntidadeBase
 
     public static void GravarNoArquivo(List<Cliente> clientes)
     {
-        //Cria um fluxo de escrita habilitado para adicionar ao invés de substituir
-        var writer = new StreamWriter(CaminhoArquivo, true);
-        //Limpa o arquivo
-        File.WriteAllText(CaminhoArquivo, "");
+        //Substitui o conteudo do arquivo pela nova lista
+        var writer = new StreamWriter(CaminhoArquivo);
 
         //Para cada objeto cliente na lista, pega suas propriedades e coloca formatado numa string que vai representar sua linha no arquivo e então adiciona no arquivo
         foreach (var cliente in clientes)
