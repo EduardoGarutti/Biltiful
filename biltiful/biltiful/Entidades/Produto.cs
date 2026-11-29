@@ -22,9 +22,10 @@ public class Produto : EntidadeBase
 
     public Produto(string nome, decimal valor, string codBarras)
     {
-        CodigoBarras = codBarras;
+        
         SetNome(nome);
         SetValor(valor);
+        validarCodigoBarras(codBarras); //valida e ja insere caso seja válido
         DataCadastro = DateOnly.FromDateTime(DateTime.Now);
         UltimaVenda = DataCadastro;
         Situacao = ESituacao.A;
@@ -182,6 +183,66 @@ public class Produto : EntidadeBase
         return $"{Nome.PadRight(20)}{ValorVenda.ToString("000.00", ptBR)}{CodigoBarras}{UltimaVenda}{DataCadastro}{Situacao}";
     }
 
+
+    private bool validarCodigoBarras(string codigoBarras)
+    {
+        int[] vetor = new int[12];
+
+        for(int i = 0; i < vetor.Length; i++)
+        {
+            vetor[i] = int.Parse(codigoBarras.Substring(i, i+1)); // percorre a string e vai salvando e convertendo
+                                                                  // carcter por carcter dentro de um vetor inteiro
+        }
+
+        //for para percorrer o vetor e multiplicar os valores
+        //posição par por 3 e impar por 1
+
+        int somaValores = 0;
+        int multiplicacao;
+
+        for (int i = 0; i < vetor.Length; i++)
+        {
+            if (i % 2 == 0) //validação parece estar ao contrário, mas na verdade na regra a posição inicial é um
+                            //e no vetor é 0; 
+            {
+                multiplicacao = vetor[i] * 1;
+            }
+            else
+            {
+                multiplicacao = vetor[i] * 3;
+            }
+
+            somaValores += multiplicacao;
+        }
+
+        int resto = somaValores % 10; //pega o resto dessa divisão
+        int proximoMultiploDez;
+
+        if(resto == 0) // se o resto da divisão for igual a zero essa soma ja é multipla de 10
+        {
+            proximoMultiploDez = somaValores;
+        }
+        else //senão pega quanto falta e soma com o numero para achar o proximo numero;
+        {
+            int quantoFalta = 10 - resto;
+
+            proximoMultiploDez = somaValores + quantoFalta;
+        }
+
+        int digitoVerificacao = proximoMultiploDez - somaValores;
+        int ultimoDigitoCodigo = int.Parse(codigoBarras.Substring(12, 13));
+        if(digitoVerificacao == ultimoDigitoCodigo)
+        {
+            CodigoBarras = codigoBarras;
+            return true;
+        }
+        else
+        {
+            throw new Exception("Código de barras inválido");
+        }
+
+
+    }
 
     public override string ToString()
     {
