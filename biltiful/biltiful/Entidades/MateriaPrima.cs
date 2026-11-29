@@ -1,11 +1,8 @@
-﻿public class MateriaPrima
+﻿public class MateriaPrima : EntidadeBase
 {
 
     public string Id { get; set; }
     public string Nome { get; set; }
-    public DateOnly UltimaCompra { get; set; }
-    public DateOnly DataCadastro { get; set; }
-    public ESituacao Situacao { get; set; }
     public MateriaPrima()
     {
 
@@ -18,10 +15,15 @@
         } while (LocalizarMateria(CarregarMateriaPrima(), Id) > 0);
         
         SetNome(nome);
-        DataCadastro = DateOnly.FromDateTime(DateTime.Now);
-        UltimaCompra = DataCadastro;
+        DataCadastro = DateTime.Now;
+        DataUltimaCompra = DataCadastro;
         Situacao = ESituacao.A;
 
+    }
+    public MateriaPrima(string id, string nome)
+    {
+        this.Id = id;
+        SetNome(nome);
     }
 
     public static readonly string filePath = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Data", "materiaPrima.dat");
@@ -39,8 +41,8 @@
 
             m.Nome = linha.Substring(0, 20);
             m.Id = linha.Substring(20, 6);
-            m.DataCadastro = DateOnly.Parse(linha.Substring(26, 10));
-            m.UltimaCompra = DateOnly.Parse(linha.Substring(36, 10));
+            m.DataCadastro = DateTime.Parse(linha.Substring(26, 10));
+            m.DataUltimaCompra = DateTime.Parse(linha.Substring(36, 10));
             m.Situacao = Enum.Parse<ESituacao>(linha.Substring(46, 1));
 
             lista.Add(m);
@@ -53,9 +55,7 @@
     public static MateriaPrima CadastrarMateriaPrima(List<MateriaPrima> materias, string nome)
     {
 
-        var materiaPrima = new MateriaPrima();
-
-        materiaPrima = new MateriaPrima(nome);
+        var materiaPrima = new MateriaPrima(nome);
         
             //File.AppendAllText(filePath, materiaPrima.ToStringFile() + Environment.NewLine);
             //estava lendo o arquivo e salvando o novo elemento no final dele, mas alterei
@@ -105,27 +105,10 @@
 
         return ativas;
     }
-    public void AlterarSituacao(string id)
+    
+    public static MateriaPrima EditarMateriaPrima(string id, string novoNome)
     {
-        var lista = CarregarMateriaPrima();
-
-        foreach (var item in lista)
-        {
-            if (item.Id == id)
-            {
-
-                if (Situacao == ESituacao.A)
-                {
-                    Situacao = ESituacao.I;
-                }
-                else
-                {
-                    Situacao = ESituacao.A;
-                }
-            }
-        }
-
-
+        return new MateriaPrima(id, novoNome);
     }
     void SetNome(string nome)
     {
@@ -144,8 +127,8 @@
     public static void GravarNoArquivo(List<MateriaPrima> materias)
     {
 
-        var writer = new StreamWriter(filePath, true);
-        File.WriteAllText(filePath, "");
+        using var writer = new StreamWriter(filePath);
+  
         foreach(var materia in materias)
         {
             string informacoes = materia.ToFile();
@@ -157,7 +140,7 @@
     }
     public string ToFile()
     {
-        return $"{Nome.PadRight(20)}{Id}{DataCadastro}{UltimaCompra}{Situacao}";
+        return $"{Nome.PadRight(20)}{Id}{DataCadastro.ToString("dd/MM/yyyy")}{DataUltimaCompra.ToString("dd/MM/yyyy")}{Situacao}";
     }
     public override string ToString()
     {
@@ -165,7 +148,7 @@
             Nome Matéria-Prima: {Nome}
             Id: {Id}
             Data de Cadastro: {DataCadastro}
-            Data da última Compra: {UltimaCompra}
+            Data da última Compra: {DataUltimaCompra}
             Situação: {Situacao}
             """;
     }

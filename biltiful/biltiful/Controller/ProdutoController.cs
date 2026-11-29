@@ -1,4 +1,5 @@
-﻿using System;
+﻿using biltiful.Services;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -7,7 +8,42 @@ namespace biltiful.Controller
 {
     public static class ProdutoController
     {
+        public static void GerenciarProduto(SistemaService allLists)
+        {
+            while (true)
+            {
+                var escolha = Utils.CriarMenu(new List<string>(){
+                "============PRODUTO============\n",
+                "[1] - Cadastrar Produto\n",
+                "[2] - Consultar Produto\n",
+                "[3] - Editar Produto\n",
+                "[4] - Excluir Produto\n",
+                "[0] - Voltar\n",
+                "================================\n"
+                });
 
+                switch (escolha)
+                {
+                    case '1':
+                        CadastrarProduto(allLists.Produtos);
+                        break;
+                    case '2':
+                        ImprimirProduto(allLists.Produtos);
+                        break;
+                    case '3':
+                        EditarProduto(allLists.Produtos);
+                        break;
+                    case '4':
+                        ExcluirProduto(allLists.Produtos);
+                        break;
+                    case '0':
+                        return;
+                    default:
+                        Console.WriteLine("Opção Invalida!");
+                        break;
+                }
+            }
+        }
         public static void CadastrarProduto(List<Produto> produtos)
         {
             try
@@ -21,7 +57,7 @@ namespace biltiful.Controller
 
                     codigoDeBarras = Regex.Replace(codigoDeBarras, @"[^a-zA-Z0-9]", "");
                     comecoValido = codigoDeBarras.Substring(0, 3);
-                } while (codigoDeBarras.Length != 13 || comecoValido.Equals("789"));
+                } while (codigoDeBarras.Length != 13 || !comecoValido.Equals("789"));
 
                 Console.WriteLine("Informe nome do Produto: ");
                 string nomeProduto = Console.ReadLine();
@@ -66,13 +102,13 @@ namespace biltiful.Controller
 
             switch (escolha) {
                 case '1':
-                    Consultar.Consulta(Produto.ProdutoAtivos());
+                    Consultar.Consulta(Produto.ProdutoAtivos(produtos));
                     break;
                 case '2':
-                    Consultar.Consulta(Produto.ProdutosInativos());
+                    Consultar.Consulta(Produto.ProdutosInativos(produtos));
                     break;
                 case '3':
-                    Consultar.Consulta(Produto.CarregarProdutos());
+                    Consultar.Consulta(produtos);
                     break;
             }
 
@@ -129,7 +165,7 @@ namespace biltiful.Controller
                 if (id == -1)
                     throw new Exception("Produto não encontrado!");
 
-                produtos[id].AlterarSituacao(codBarra);
+                produtos[id].AlterarSituacao();
 
                 Console.WriteLine("Exclusão realizada com sucesso, precione ENTER para continuar");
                 Console.ReadKey();

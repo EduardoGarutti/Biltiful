@@ -10,11 +10,11 @@ public class Cliente : EntidadeBase
     public DateTime DataNascimento { get; set; }
     public char Sexo { get; set; }
 
-    public Cliente(string cpf, string nome, string dataNascimento, char sexo)
+    public Cliente(string cpf, string nome, DateTime dataNascimento, char sexo)
     {
         this.CPF = cpf;
         this.Nome = nome;
-        this.DataNascimento = DateTime.ParseExact(dataNascimento, "dd/MM/yyyy", CultureInfo.InvariantCulture); 
+        this.DataNascimento = dataNascimento;
         this.Sexo = sexo;
     }
 
@@ -31,15 +31,15 @@ public class Cliente : EntidadeBase
         foreach (var cliente in clientes)
         {
             string cpf = cliente.Substring(0, 11);
-            string nome = cliente.Substring(11, 61).TrimEnd();
-            string nascimento = cliente.Substring(61, 71);
+            string nome = cliente.Substring(11, 50).TrimEnd();
+            DateTime nascimento = DateTime.Parse(cliente.Substring(61, 10));
             char sexo = cliente[71];
 
             Cliente clienteCarregado = new Cliente(cpf, nome, nascimento, sexo);
 
             //Esses dados são inseridos após a instanciação pois não são atribuidos pelo construtor mas sim gerados automaticamente pela classe base, e são informações variaveis que são alteradas por outros métodos 
-            clienteCarregado.DataUltimaCompra = DateTime.ParseExact(cliente.Substring(72, 82), "dd/MM/yyyy", CultureInfo.InvariantCulture);
-            clienteCarregado.DataCadastro = DateTime.ParseExact(cliente.Substring(82, 92), "dd/MM/yyyy", CultureInfo.InvariantCulture);
+            clienteCarregado.DataUltimaCompra = DateTime.ParseExact(cliente.Substring(72, 10), "dd/MM/yyyy", CultureInfo.InvariantCulture);
+            clienteCarregado.DataCadastro = DateTime.ParseExact(cliente.Substring(82, 10), "dd/MM/yyyy", CultureInfo.InvariantCulture);
             clienteCarregado.Situacao = Enum.Parse<ESituacao>(cliente[92].ToString());
 
             listaClientes.Add(clienteCarregado);
@@ -48,12 +48,13 @@ public class Cliente : EntidadeBase
         return listaClientes;
     }
 
-    public static Cliente CadastrarCliente(List<Cliente> lista, string cpf, string nome, string nascimento, char sexo, bool Editando = false)
+    public static Cliente CadastrarCliente(List<Cliente> lista, string cpf, string nome, DateTime nascimento, char sexo, bool Editando = false)
     {
+
         //Remoção de possíveis espaçoes e caracteres especiais para garantir padronizãção de tamanho e formato
         cpf = cpf.TrimEnd().TrimStart();
         nome = nome.TrimEnd().TrimStart();
-        nascimento = nascimento.TrimEnd().TrimStart();
+        
 
         //Se já existir um cliente com esse CPF e a ação não é de edição mas criação, retorna uma exceção
         if (LocalizarCliente(lista, cpf) != -1 && !Editando) throw new Exception("Já existe um cliente com esse CPF");
@@ -65,15 +66,31 @@ public class Cliente : EntidadeBase
         ValidarData(nascimento);
         ValidarSexo(sexo);
 
-        //Remove todos os caracteres especiais para então instanciar um objeto 
-        cpf = Regex.Replace(cpf, @"\.||\-", "");
+        cpf = Regex.Replace(cpf, @"[.-]", "");
+
+        int indiceDoPossivelClienteExistente = LocalizarCliente(lista, cpf);
+
+        //Se já existir um cliente com esse CPF e a ação não é de edição mas criação, retorna uma exceção
+        if (indiceDoPossivelClienteExistente != -1 && !Editando) throw new Exception("Já existe um cliente com esse CPF");
+        //Se não existir um cliente com esse CPF e a ação for de edição, retorna uma exceção
+        if (indiceDoPossivelClienteExistente == -1 && Editando) throw new Exception("Não existe um cliente com esse CPF");
 
 
-        return new Cliente(cpf, nome, nascimento, sexo);
+        Cliente novoCliente = new Cliente(cpf, nome, nascimento, sexo);
+
+        if (Editando)
+        {
+            novoCliente.DataUltimaCompra = lista[indiceDoPossivelClienteExistente].DataUltimaCompra;
+            novoCliente.DataCadastro = lista[indiceDoPossivelClienteExistente].DataCadastro;
+            novoCliente.Situacao = lista[indiceDoPossivelClienteExistente].Situacao;
+        }
+
+        return novoCliente;
     }
 
     public static int LocalizarCliente(List<Cliente> lista, string cpf)
     {
+
         //Verifica se já há um cliente com o CPF informado
         Cliente? clienteComCPFExistente = lista.Find(cliente => cliente.CPF == cpf);
 
@@ -82,19 +99,17 @@ public class Cliente : EntidadeBase
         else return -1;
     }
 
-    public static Cliente EditarCliente(List<Cliente> lista, string cpf, string novoNome, string novaDataNascimento, char novoSexo)
+    public static Cliente EditarCliente(List<Cliente> lista, string cpf, string novoNome, DateTime novaDataNascimento, char novoSexo)
     {
-        //Autoexplicativo
+        
         return CadastrarCliente(lista, cpf, novoNome, novaDataNascimento, novoSexo, true);
+
     }
 
     public static void GravarNoArquivo(List<Cliente> clientes)
     {
-        //Cria um fluxo de escrita habilitado para adicionar ao invés de substituir
-        var writer = new StreamWriter(CaminhoArquivo, true);
-        //Limpa o arquivo
-        File.WriteAllText(CaminhoArquivo, "");
-
+        //Substitui o conteudo do arquivo pela nova lista
+        using var writer = new StreamWriter(CaminhoArquivo);
         //Para cada objeto cliente na lista, pega suas propriedades e coloca formatado numa string que vai representar sua linha no arquivo e então adiciona no arquivo
         foreach (var cliente in clientes)
         {
@@ -106,10 +121,9 @@ public class Cliente : EntidadeBase
                                           $"{cliente.DataCadastro.ToString("dd/MM/yyyy")}" +
                                           $"{cliente.Situacao}";
 
-            writer.WriteLine(informacoesDoCliente);
-            
-        }
 
+            writer.WriteLine(informacoesDoCliente);
+        }
         writer.Close();
     }
 
@@ -130,19 +144,25 @@ public class Cliente : EntidadeBase
     {
         string sexoFormatado = sexo.ToString().ToLower();
 
-        if (sexoFormatado != "m" || sexoFormatado != "f") throw new Exception("Sexo inválido!");
+        if (sexoFormatado == "m" || sexoFormatado == "f")
+            return true;
+        throw new Exception("Sexo inválido!");
 
-        return true;
+        
     }
 
     public static bool ValidarCPF(string cpf)
     {
-        //Verifica se o CPF segue a formatação de: 3 números, um ponto opcional, 3 números, um ponto opcional, 3 números, um traço opcioal e 2 números
-        bool EhValido = Regex.IsMatch(cpf, @"^(\d{3}\.?){2}\d{3}\-?\d{2}$");
-        if (!EhValido) throw new Exception("O CPF não está no formato correto");
-        
+        bool EhValido = true;
+
+        //remove todos os caracteres que não são numeros do CPF
+        cpf = Regex.Replace(cpf, @"\D", "");
+
+        if(cpf.Length != 11)
+            throw new Exception("Tamanho de CPF Invalido!");
+
         //Pega os 9 dígitos antes do traço e verifica se eles são todos iguais
-        string digitosIniciais = cpf.Replace(".", "")[0..9];
+        string digitosIniciais = cpf[0..9];
         for (int n = 1; n < digitosIniciais.Length; n++)
         {
             if (digitosIniciais[n - 1] == digitosIniciais[n])
@@ -158,7 +178,7 @@ public class Cliente : EntidadeBase
 
         if (!EhValido) throw new Exception("O CPF não é válido! Todos os primeiros 9 dígitos são iguais");
 
-        string digitosFinais = cpf.Replace("-", "")[9..];
+        string digitosFinais = cpf[9..];
         int soma;
         int indiceDigitosIniciais;
         int indiceNumerosFinais = 0;
@@ -204,7 +224,22 @@ public class Cliente : EntidadeBase
 
     public override string ToString()
     {
-        return $"CPF: {this.CPF}\nNome: {this.Nome}\nData de nascimento: {this.DataNascimento}\nSexo: {this.Sexo}\nData do cadastro: {this.DataCadastro}\nData da última compra: {this.DataUltimaCompra}\nSituação: {this.Situacao}";
+        return $"CPF: {this.CPF}\nNome: {this.Nome}\nData de nascimento: {this.DataNascimento.Date}\nSexo: {this.Sexo}\nData do cadastro: {this.DataCadastro.Date}\nData da última compra: {this.DataUltimaCompra.Date}\nSituação: {this.Situacao}";
     }
 
+    public static List<Cliente>ClientesInadimplentes(List<Cliente> clientes, List<string> Inadimplentes)
+    {
+        List<Cliente> ClientesInadimplentes = new List<Cliente>();
+        foreach(var c in clientes)
+        {
+            foreach(var i in Inadimplentes)
+            {
+                if (i.Equals(c.CPF))
+                {
+                    ClientesInadimplentes.Add(c);
+                }
+            }
+        }
+        return ClientesInadimplentes;
+    }
 }

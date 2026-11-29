@@ -10,11 +10,11 @@ public class Fornecedor : EntidadeBase
     public DateTime DataAbertura { get; set; }
 
 
-    public Fornecedor(string cnpj, string razaoSocial, string dataAbertura)
+    public Fornecedor(string cnpj, string razaoSocial, DateTime dataAbertura)
     {
         this.CNPJ = cnpj;
         this.RazaoSocial = razaoSocial;
-        this.DataAbertura = DateTime.ParseExact(dataAbertura, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+        this.DataAbertura = dataAbertura;
     }
 
     public static List<Fornecedor> CarregarFornecedores()
@@ -30,14 +30,14 @@ public class Fornecedor : EntidadeBase
         foreach (var fornecedor in fornecedores)
         {
             string cnpj = fornecedor.Substring(0, 14);
-            string razaoSocial = fornecedor.Substring(14, 64).TrimEnd();
-            string abertura = fornecedor.Substring(64, 74);
+            string razaoSocial = fornecedor.Substring(14, 50).TrimEnd();
+            DateTime abertura = DateTime.Parse(fornecedor.Substring(64, 10));
 
             Fornecedor fornecedorCarregado = new Fornecedor(cnpj, razaoSocial, abertura);
 
             //Esses dados sãao inseridos após a instanciação pois não são atribuidos pelo construtor mas sim gerados automaticamente pela classe base, e são informações variaveis que são alteradas por outros métodos 
-            fornecedorCarregado.DataUltimaCompra = DateTime.ParseExact(fornecedor.Substring(74, 84), "dd/MM/yyyy", CultureInfo.InvariantCulture);
-            fornecedorCarregado.DataCadastro = DateTime.ParseExact(fornecedor.Substring(84, 94), "dd/MM/yyyy", CultureInfo.InvariantCulture);
+            fornecedorCarregado.DataUltimaCompra = DateTime.ParseExact(fornecedor.Substring(74, 10), "dd/MM/yyyy", CultureInfo.InvariantCulture);
+            fornecedorCarregado.DataCadastro = DateTime.ParseExact(fornecedor.Substring(84, 10), "dd/MM/yyyy", CultureInfo.InvariantCulture);
             fornecedorCarregado.Situacao = Enum.Parse<ESituacao>(fornecedor[94].ToString());
 
             listaFornecedores.Add(fornecedorCarregado);
@@ -46,26 +46,36 @@ public class Fornecedor : EntidadeBase
         return listaFornecedores;
     }
 
-    public static Fornecedor CadastrarFornecedor(List<Fornecedor> lista, string cnpj, string razaoSocial, string abertura, bool Editando = false)
+    public static Fornecedor CadastrarFornecedor(List<Fornecedor> lista, string cnpj, string razaoSocial, DateTime abertura, bool Editando = false)
     {
         //Remoção de possíveis espaçoes e caracteres especiais para garantir padronizãção de tamanho e formato
-        cnpj = Regex.Replace(cnpj, @"\.||\/||\-", "").TrimEnd().TrimStart();
+        cnpj = cnpj.TrimEnd().TrimStart();
         razaoSocial = razaoSocial.TrimEnd().TrimStart();
-        abertura = abertura.TrimEnd().TrimStart();
-
-        //Se já existir um fornecedor com esse CNPJ e a ação não é de edição mas criação, retorna uma exceção
-        if (LocalizarFornecedor(lista, cnpj) != -1 && !Editando) throw new Exception("Já existe um fornecedor com esse CNPJ");
-        //Se não existir um fornecedor com esse CNPJ e a ação for de edição, retorna uma exceção
-        if (LocalizarFornecedor(lista, cnpj) == -1 && Editando) throw new Exception("Não existe um fornecedor com esse CNPJ");
 
         ValidarCNPJ(cnpj);
         ValidarNome(razaoSocial);
         ValidarData(abertura);
 
-        //Remove todos os caracteres especiais para então instanciar um objeto 
-        cnpj = Regex.Replace(cnpj, @"\.||\/||\-", "");
+        cnpj = Regex.Replace(cnpj, @"[./-]", "");
 
-        return new Fornecedor(cnpj, razaoSocial, abertura);
+        int indiceDoPossivelFornecedorExistente = LocalizarFornecedor(lista, cnpj);
+
+        //Se já existir um fornecedor com esse CNPJ e a ação não é de edição mas criação, retorna uma exceção
+        if (indiceDoPossivelFornecedorExistente != -1 && !Editando) throw new Exception("Já existe um fornecedor com esse CNPJ");
+        //Se não existir um fornecedor com esse CNPJ e a ação for de edição, retorna uma exceção
+        if (indiceDoPossivelFornecedorExistente == -1 && Editando) throw new Exception("Não existe um fornecedor com esse CNPJ");
+
+
+        Fornecedor novoFornecedor = new Fornecedor(cnpj, razaoSocial, abertura);
+
+        if (Editando)
+        {
+            novoFornecedor.DataUltimaCompra = lista[indiceDoPossivelFornecedorExistente].DataUltimaCompra;
+            novoFornecedor.DataCadastro = lista[indiceDoPossivelFornecedorExistente].DataCadastro;
+            novoFornecedor.Situacao = lista[indiceDoPossivelFornecedorExistente].Situacao;
+        }
+
+        return novoFornecedor;
     }
 
     public static int LocalizarFornecedor(List<Fornecedor> lista, string cnpj)
@@ -78,7 +88,7 @@ public class Fornecedor : EntidadeBase
         else return -1;
     }
 
-    public static Fornecedor EditarFornecedor(List<Fornecedor> lista, string cnpj, string novaRazaoSocial, string novaDataAbertura)
+    public static Fornecedor EditarFornecedor(List<Fornecedor> lista, string cnpj, string novaRazaoSocial, DateTime novaDataAbertura)
     {
         //Autoexplicativo
         return CadastrarFornecedor(lista, cnpj, novaRazaoSocial, novaDataAbertura, true);
@@ -100,9 +110,7 @@ public class Fornecedor : EntidadeBase
     public static void GravarNoArquivo(List<Fornecedor> fornecedores)
     {
         //Cria um fluxo de escrita habilitado para adicionar ao invés de substituir
-        var writer = new StreamWriter(CaminhoArquivo, true);
-        //Limpa o arquivo
-        File.WriteAllText(CaminhoArquivo, "");
+        using var writer = new StreamWriter(CaminhoArquivo);
 
         //Para cada objeto fornecedor na lista, pega suas propriedades e coloca formatado numa string que vai representar sua linha no arquivo e então adiciona no arquivo
         foreach (var fornecedor in fornecedores)
@@ -115,9 +123,7 @@ public class Fornecedor : EntidadeBase
                                              $"{fornecedor.Situacao}";
 
             writer.WriteLine(informacoesDoFornecedor);
-
         }
-
         writer.Close();
     }
 
@@ -140,8 +146,10 @@ public class Fornecedor : EntidadeBase
         bool EhValido = Regex.IsMatch(cnpj, @"^\d{2}\.?\d{3}\.?\d{3}\/?\d{4}\-?\d{2}$");
         if (!EhValido) throw new Exception("O CNPJ não está no formato correto");
 
+        cnpj = Regex.Replace(cnpj, @"[./-]", "");
+
         //Pega os 12 dígitos antes do traço e verifica se eles são todos iguais
-        string digitosIniciais = Regex.Replace(cnpj[0..15], @"\.||\/", "");
+        string digitosIniciais = cnpj[0..12];
 
         for (int n = 1; n < digitosIniciais.Length; n++)
         {
@@ -158,7 +166,7 @@ public class Fornecedor : EntidadeBase
 
         if (!EhValido) throw new Exception("O CNPJ não é válido! Todos os primeiros 12 dígitos são iguais");
 
-        string digitosFinais = cnpj[16..];
+        string digitosFinais = cnpj[12..];
         int soma;
         int indiceDigitosIniciais;
         int indiceNumerosFinais = 0;
@@ -198,7 +206,7 @@ public class Fornecedor : EntidadeBase
             }
 
             //Verifica se os 2 últimos dígitos correspondem aos outros 12 de acordo com a fórmula
-            if (digitosFinais[indiceNumerosFinais] != cnpj[16 + indiceNumerosFinais]) throw new Exception("O CPF não é válido! Os dígitos verificadores não correspondem aos 9 primeiros");
+            if (digitosFinais[indiceNumerosFinais] != cnpj[12 + indiceNumerosFinais]) throw new Exception("O CNPJ não é válido! Os dígitos verificadores não correspondem aos 12 primeiros");
 
             //Adiciona o primeiro dígito(e também o segundo, mas não importa) pós traço já validado aos dígitos que serão usados para validação 
             digitosIniciais += digitosFinais[indiceNumerosFinais];
@@ -212,5 +220,22 @@ public class Fornecedor : EntidadeBase
     public override string ToString()
     {
         return $"CNPJ: {this.CNPJ}\nRazão social: {this.RazaoSocial}\nData de abertura: {this.DataAbertura}\nData do cadastro: {this.DataCadastro}\nData da última compra: {this.DataUltimaCompra}\nSituação: {this.Situacao}";
+    }
+
+    public static List<Fornecedor> FornecedoresBloqueados(List<Fornecedor> fornecedores, List<string> cnpjBloqueado)
+    {
+        List<Fornecedor> fornecedoresBloqueados = new List<Fornecedor>();
+
+        foreach (var f in fornecedores)
+        {
+            foreach (var b in cnpjBloqueado)
+            {
+                if (b.Equals(f.CNPJ))
+                {
+                    fornecedoresBloqueados.Add(f);
+                }
+            }
+        }
+        return fornecedoresBloqueados;
     }
 }

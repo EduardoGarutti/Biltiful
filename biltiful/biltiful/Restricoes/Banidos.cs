@@ -4,13 +4,13 @@
     {
         try
         {
+            Utils.ValidarCaminho(arquivo);
             var reader = new StreamReader(arquivo);
             List<string> info = new List<string>();
             while (reader.Peek() != -1)
             {
                 info.Add(reader.ReadLine());
             }
-            ;
             reader.Close();
             return info;
         }
@@ -71,7 +71,7 @@
         }
     }
 
-    static public void Remover(List<string> lista, string id, string arquivo)
+    static public void Remover(List<string> lista, string id)
     {
 
         try
@@ -80,8 +80,6 @@
             {
                 throw new Exception("Banido não encontrado");
             }
-
-            GravarNoArquivo(lista, arquivo);
 
         }
         catch (Exception ex)
