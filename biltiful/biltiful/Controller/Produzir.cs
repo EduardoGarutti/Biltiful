@@ -2,7 +2,7 @@
 
 public class Produzir()
 {
-    public static void RealizarProducao(List<Producao> producoes, List<MateriaPrima> materiasPrimas)
+    public static void RealizarProducao(biltiful.Services.SistemaService allLists, List<Producao> producoes, List<MateriaPrima> materiasPrimas)
     {
         List<ItemProducao> itemProducoes = null;
 
@@ -19,7 +19,7 @@ public class Produzir()
                 comecoValido = codigoDeBarras.Substring(0, 3);
             } while (codigoDeBarras.Length != 13 || !comecoValido.Equals("789"));
 
-            if (Produto.LocalizarProduto(Produto.ProdutoAtivos(), codigoDeBarras) == -1)
+            if (Produto.LocalizarProduto(Produto.ProdutoAtivos(allLists.Produtos), codigoDeBarras) == -1)
             {
                 throw new Exception("Produto não encontrado");
             }

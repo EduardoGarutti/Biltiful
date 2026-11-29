@@ -51,8 +51,7 @@ namespace biltiful.Controller
                 Console.WriteLine("Informe nome do MateriaPrima: ");
                 string nomeMateriaPrima = Console.ReadLine();
 
-                MateriaPrima.CadastrarMateriaPrima(materiaPrimas, nomeMateriaPrima);
-
+                materiaPrimas.Add(MateriaPrima.CadastrarMateriaPrima(materiaPrimas, nomeMateriaPrima));
                 Console.WriteLine("Cadastro realizado com sucesso, precione ENTER para continuar");
                 Console.ReadKey();
 
@@ -89,7 +88,7 @@ namespace biltiful.Controller
                     Consultar.Consulta(MateriaPrima.ListarMateriasPrimasInativas(materiaPrimas));
                     break;
                 case '3':
-                    Consultar.Consulta(MateriaPrima.CarregarMateriaPrima());
+                    Consultar.Consulta(materiaPrimas);
                     break;
             }
 

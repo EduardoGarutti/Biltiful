@@ -1,6 +1,6 @@
 ﻿public class Vender
 {
-    public static void Cadastrar(List<Venda> vendas, List<Cliente> clientes, List<string> inadimplentes)
+    public static void Cadastrar(biltiful.Services.SistemaService allLists, List<Venda> vendas, List<Cliente> clientes, List<string> inadimplentes)
     {
         List<ItemVenda> itemVendas = ItemVenda.CarregarItensVenda("");
 
@@ -20,7 +20,7 @@
                 throw new Exception("Cliente esta banido");
             }
 
-            List<Produto> produtos = Produto.ProdutoAtivos();
+            List<Produto> produtos = Produto.ProdutoAtivos(allLists.Produtos);
             foreach (Produto prod in produtos)
             {
                 Console.WriteLine(prod);
@@ -76,7 +76,7 @@
             Console.WriteLine("Erro: " + ex.Message);
             if (Utils.TentarNovamente())
             {
-                Cadastrar(vendas, clientes, inadimplentes);
+                Cadastrar(allLists,vendas, clientes, inadimplentes);
             }
         }
     }

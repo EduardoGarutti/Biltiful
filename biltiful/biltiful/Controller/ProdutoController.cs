@@ -102,10 +102,10 @@ namespace biltiful.Controller
 
             switch (escolha) {
                 case '1':
-                    Consultar.Consulta(Produto.ProdutoAtivos());
+                    Consultar.Consulta(Produto.ProdutoAtivos(produtos));
                     break;
                 case '2':
-                    Consultar.Consulta(Produto.ProdutosInativos());
+                    Consultar.Consulta(Produto.ProdutosInativos(produtos));
                     break;
                 case '3':
                     Consultar.Consulta(produtos);

@@ -57,12 +57,11 @@ public class Produto : EntidadeBase
 
     }
 
-    public static List<Produto> ProdutoAtivos() // lista todos os produtos Ativos
+    public static List<Produto> ProdutoAtivos(List<Produto> produtos) // lista todos os produtos Ativos
     {
 
         var listaAtivos = new List<Produto>();
-        var lista = CarregarProdutos();
-        foreach (var item in lista)
+        foreach (var item in produtos)
         {
             if (item.Situacao == ESituacao.A)
             {
@@ -75,11 +74,10 @@ public class Produto : EntidadeBase
 
     }
 
-    public static List<Produto> ProdutosInativos() //lista todos os produtos Inativos
+    public static List<Produto> ProdutosInativos(List<Produto> produtos) //lista todos os produtos Inativos
     {
         var listaInativos = new List<Produto>();
-        var lista = CarregarProdutos();
-        foreach (var item in lista)
+        foreach (var item in produtos)
         {
             if(item.Situacao == ESituacao.I)
             {
@@ -105,8 +103,6 @@ public class Produto : EntidadeBase
         //File.AppendAllText(filePath, produto.ToStringFile() + Environment.NewLine);
 
         return produto;
-
-
 
     }
 

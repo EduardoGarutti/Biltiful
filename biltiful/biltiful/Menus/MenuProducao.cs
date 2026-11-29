@@ -21,7 +21,7 @@ public class MenuProducao()
             switch (escolha)
             {
                 case '1':
-                    Produzir.RealizarProducao(allLists.Producoes, allLists.MateriasPrimas);
+                    Produzir.RealizarProducao(allLists, allLists.Producoes, allLists.MateriasPrimas);
                     break;
                 case '2':
                     Produzir.ImprimirProducoes(allLists.Producoes);
