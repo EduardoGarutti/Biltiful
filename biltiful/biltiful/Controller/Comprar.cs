@@ -3,11 +3,7 @@
 public class Comprar()
 {
     public static void RealizarCompra(
-      List<Fornecedor> fornecedores,
-      List<Compra> compras,
-      List<string> bloqueados,
-      List<MateriaPrima> materiasPrimas,
-      List<ItemCompra> itensCompra)
+      SistemaService allLists)
     {
         // Declara a referência fora do try para permitir seu acesso no catch.
         // Inicialmente, não existe uma compra instanciada.
@@ -84,8 +80,8 @@ public class Comprar()
             }
 
             // Persiste as compras e seus respectivos itens.
-            Compra.GravarNoArquivo(compras, "Compra.dat");
-            ItemCompra.GravarNoArquivo(itensCompra, "ItemCompra.dat");
+            Compra.GravarNoArquivo(allLists.Compras, "Compra.dat");
+            ItemCompra.GravarNoArquivo(allLists.ItensCompra, "ItemCompra.dat");
 
 
             // Informa que todos os itens foram cadastrados com sucesso.
