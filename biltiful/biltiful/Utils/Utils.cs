@@ -46,24 +46,24 @@
         int qntProduzida = 0;
         foreach(var produto in producao)
         {
-            if(produto.Id.Equals(idProduto))
-                qntProduzida++;
+            if(produto.Produto.Equals(idProduto))
+                qntProduzida+= produto.Quantidade;
         }
 
         if(qntProduzida == 0)
         {
-            throw new Exception("Não temos esse produto disponivel!");
+            return false;
         }
 
         int qntVendida = 0;
         foreach(var vendas in itemVenda)
         {
-            if(vendas.ProdutoId == idProduto)
-                qntVendida++;
+            if(vendas.ProdutoId.Equals(idProduto))
+                qntVendida+= vendas.Quantidade;
         }
 
-        if ((qntProduzida - qntVendida) - qntRequisitada <= 0)
-            throw new Exception("Não temos estoque desse produto!");
+        if ((qntProduzida - qntVendida) - qntRequisitada < 0)
+            return false;
         return true;
 
     }

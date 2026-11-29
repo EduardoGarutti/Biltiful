@@ -50,9 +50,29 @@ public class Vender
                     throw new Exception("Compra não pode ser menor que 0");
 
                 }
+                if (!Utils.TemEstoque(allLists.ItensVenda, qntVendido[quantidadeDeProdutos], allLists.Producoes, codigoDeBarra))
+                {
+                    var escolha = Utils.CriarMenu(new List<string>(){
+                    "Quantidade de produto Indisponivel para venda!\n",
+                    "Deseja tentar vender outro produto?\n",
+                    "[1] - Sim\n",
+                    "[2] - Não\n",
+                    });
+
+                    switch (escolha)
+                    {
+                        case '1':
+                            continue; ;
+                        case '2':
+                            return;
+                        default:
+                            Console.WriteLine("Opção Invalida! Vendendo outro produto: \n");
+                            continue;
+                    }
+                }
 
                 Produto produtoAtualDaCompra = produtos[indiceProd];
-                valorDaVenda += produtoAtualDaCompra.ValorVenda;
+                valorDaVenda += produtoAtualDaCompra.ValorVenda * qntVendido[quantidadeDeProdutos];
 
                 if (quantidadeDeProdutos < 3)
                 {
@@ -97,7 +117,7 @@ public class Vender
             Console.WriteLine("Erro: " + ex.Message);
             if (Utils.TentarNovamente())
             {
-                Cadastrar(allLists,vendas, clientes, inadimplentes);
+                Cadastrar(allLists, vendas, clientes, inadimplentes);
             }
         }
     }
