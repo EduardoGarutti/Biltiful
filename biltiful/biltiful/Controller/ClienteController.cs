@@ -169,7 +169,7 @@ public static class ClienteController
             {
                 var opcao = Utils.CriarMenu(new List<string> {
             "[1] - Masculino",
-            "[2] - Feminimo",
+            "[2] - Feminimo\n",
             });
 
                 switch (opcao)
@@ -183,7 +183,7 @@ public static class ClienteController
                         sexoValido = true;
                         break;
                     default:
-                        Console.WriteLine("Sexo Invalido! Informe novamente:");
+                        Console.WriteLine("Sexo Invalido! Informe novamente:\n");
                         break;
                 }
             }

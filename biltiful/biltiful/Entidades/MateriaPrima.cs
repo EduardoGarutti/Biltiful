@@ -55,9 +55,7 @@
     public static MateriaPrima CadastrarMateriaPrima(List<MateriaPrima> materias, string nome)
     {
 
-        var materiaPrima = new MateriaPrima();
-
-        materiaPrima = new MateriaPrima(nome);
+        var materiaPrima = new MateriaPrima(nome);
         
             //File.AppendAllText(filePath, materiaPrima.ToStringFile() + Environment.NewLine);
             //estava lendo o arquivo e salvando o novo elemento no final dele, mas alterei
@@ -129,8 +127,8 @@
     public static void GravarNoArquivo(List<MateriaPrima> materias)
     {
 
-        var writer = new StreamWriter(filePath, true);
-        File.WriteAllText(filePath, "");
+        using var writer = new StreamWriter(filePath);
+  
         foreach(var materia in materias)
         {
             string informacoes = materia.ToFile();
