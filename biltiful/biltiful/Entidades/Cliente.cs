@@ -10,11 +10,11 @@ public class Cliente : EntidadeBase
     public DateTime DataNascimento { get; set; }
     public char Sexo { get; set; }
 
-    public Cliente(string cpf, string nome, string dataNascimento, char sexo)
+    public Cliente(string cpf, string nome, DateTime dataNascimento, char sexo)
     {
         this.CPF = cpf;
         this.Nome = nome;
-        this.DataNascimento = DateTime.ParseExact(dataNascimento, "dd/MM/yyyy", CultureInfo.InvariantCulture); 
+        this.DataNascimento = dataNascimento;
         this.Sexo = sexo;
     }
 
@@ -32,7 +32,7 @@ public class Cliente : EntidadeBase
         {
             string cpf = cliente.Substring(0, 11);
             string nome = cliente.Substring(11, 50).TrimEnd();
-            string nascimento = cliente.Substring(61, 10);
+            DateTime nascimento = DateTime.Parse(cliente.Substring(61, 10));
             char sexo = cliente[71];
 
             Cliente clienteCarregado = new Cliente(cpf, nome, nascimento, sexo);
@@ -48,13 +48,18 @@ public class Cliente : EntidadeBase
         return listaClientes;
     }
 
-    public static Cliente CadastrarCliente(List<Cliente> lista, string cpf, string nome, string nascimento, char sexo, bool Editando = false)
+    public static Cliente CadastrarCliente(List<Cliente> lista, string cpf, string nome, DateTime nascimento, char sexo, bool Editando = false)
     {
 
         //Remoção de possíveis espaçoes e caracteres especiais para garantir padronizãção de tamanho e formato
         cpf = cpf.TrimEnd().TrimStart();
         nome = nome.TrimEnd().TrimStart();
-        nascimento = nascimento.TrimEnd().TrimStart();
+        
+
+        //Se já existir um cliente com esse CPF e a ação não é de edição mas criação, retorna uma exceção
+        if (LocalizarCliente(lista, cpf) != -1 && !Editando) throw new Exception("Já existe um cliente com esse CPF");
+        //Se não existir um cliente com esse CPF e a ação for de edição, retorna uma exceção
+        if (LocalizarCliente(lista, cpf) == -1 && Editando) throw new Exception("Não existe um cliente com esse CPF");
         
         ValidarCPF(cpf);
         ValidarNome(nome);
@@ -94,7 +99,7 @@ public class Cliente : EntidadeBase
         else return -1;
     }
 
-    public static Cliente EditarCliente(List<Cliente> lista, string cpf, string novoNome, string novaDataNascimento, char novoSexo)
+    public static Cliente EditarCliente(List<Cliente> lista, string cpf, string novoNome, DateTime novaDataNascimento, char novoSexo)
     {
         
         return CadastrarCliente(lista, cpf, novoNome, novaDataNascimento, novoSexo, true);
@@ -103,11 +108,8 @@ public class Cliente : EntidadeBase
 
     public static void GravarNoArquivo(List<Cliente> clientes)
     {
-
-        if (clientes.Count == 0) throw new Exception("Não existem clientes na lista passada para gravar no arquivo");
-        
-        List<string> listaASerGravada = new List<string>();
-
+        //Substitui o conteudo do arquivo pela nova lista
+        using var writer = new StreamWriter(CaminhoArquivo);
         //Para cada objeto cliente na lista, pega suas propriedades e coloca formatado numa string que vai representar sua linha no arquivo e então adiciona no arquivo
         foreach (var cliente in clientes)
         {
@@ -122,9 +124,7 @@ public class Cliente : EntidadeBase
             
             listaASerGravada.Add(informacoesDoCliente);
         }
-
-
-        File.WriteAllLines(CaminhoArquivo, listaASerGravada);
+        writer.Close();
     }
 
     public static bool EhMenorDeIdade(Cliente cliente)
@@ -144,18 +144,22 @@ public class Cliente : EntidadeBase
     {
         string sexoFormatado = sexo.ToString().ToLower();
 
-        if (sexoFormatado != "m" && sexoFormatado != "f") throw new Exception("Sexo inválido!");
+        if (sexoFormatado == "m" || sexoFormatado == "f")
+            return true;
+        throw new Exception("Sexo inválido!");
 
-        return true;
+        
     }
 
     public static bool ValidarCPF(string cpf)
     {
-        //Verifica se o CPF segue a formatação de: 3 números, um ponto opcional, 3 números, um ponto opcional, 3 números, um traço opcioal e 2 números
-        bool EhValido = Regex.IsMatch(cpf, @"^(\d{3}\.?){2}\d{3}\-?\d{2}$");
-        if (!EhValido) throw new Exception("O CPF não está no formato correto");
+        bool EhValido = true;
 
-        cpf = Regex.Replace(cpf, @"[.-]", "");
+        //remove todos os caracteres que não são numeros do CPF
+        cpf = Regex.Replace(cpf, @"\D", "");
+
+        if(cpf.Length != 11)
+            throw new Exception("Tamanho de CPF Invalido!");
 
         //Pega os 9 dígitos antes do traço e verifica se eles são todos iguais
         string digitosIniciais = cpf[0..9];

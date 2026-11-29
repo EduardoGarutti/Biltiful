@@ -8,7 +8,7 @@ public class MenuAdministracao
         while (true)
         {
             var escolha = Utils.CriarMenu(new List<string>(){
-                "============CLIENTE============\n",
+                "=========ADMINISTRADOR=========\n",
                 "[1] - Gerenciar Cliente\n",
                 "[2] - Gerenciar Fornecedor\n",
                 "[3] - Gerenciar Produtos\n",

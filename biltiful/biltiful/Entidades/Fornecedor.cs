@@ -10,11 +10,11 @@ public class Fornecedor : EntidadeBase
     public DateTime DataAbertura { get; set; }
 
 
-    public Fornecedor(string cnpj, string razaoSocial, string dataAbertura)
+    public Fornecedor(string cnpj, string razaoSocial, DateTime dataAbertura)
     {
         this.CNPJ = cnpj;
         this.RazaoSocial = razaoSocial;
-        this.DataAbertura = DateTime.ParseExact(dataAbertura, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+        this.DataAbertura = dataAbertura;
     }
 
     public static List<Fornecedor> CarregarFornecedores()
@@ -31,7 +31,7 @@ public class Fornecedor : EntidadeBase
         {
             string cnpj = fornecedor.Substring(0, 14);
             string razaoSocial = fornecedor.Substring(14, 50).TrimEnd();
-            string abertura = fornecedor.Substring(64, 10);
+            DateTime abertura = DateTime.Parse(fornecedor.Substring(64, 10));
 
             Fornecedor fornecedorCarregado = new Fornecedor(cnpj, razaoSocial, abertura);
 
@@ -46,12 +46,11 @@ public class Fornecedor : EntidadeBase
         return listaFornecedores;
     }
 
-    public static Fornecedor CadastrarFornecedor(List<Fornecedor> lista, string cnpj, string razaoSocial, string abertura, bool Editando = false)
+    public static Fornecedor CadastrarFornecedor(List<Fornecedor> lista, string cnpj, string razaoSocial, DateTime abertura, bool Editando = false)
     {
         //Remoção de possíveis espaçoes e caracteres especiais para garantir padronizãção de tamanho e formato
         cnpj = cnpj.TrimEnd().TrimStart();
         razaoSocial = razaoSocial.TrimEnd().TrimStart();
-        abertura = abertura.TrimEnd().TrimStart();
 
         ValidarCNPJ(cnpj);
         ValidarNome(razaoSocial);
@@ -89,7 +88,7 @@ public class Fornecedor : EntidadeBase
         else return -1;
     }
 
-    public static Fornecedor EditarFornecedor(List<Fornecedor> lista, string cnpj, string novaRazaoSocial, string novaDataAbertura)
+    public static Fornecedor EditarFornecedor(List<Fornecedor> lista, string cnpj, string novaRazaoSocial, DateTime novaDataAbertura)
     {
         //Autoexplicativo
         return CadastrarFornecedor(lista, cnpj, novaRazaoSocial, novaDataAbertura, true);
@@ -110,9 +109,8 @@ public class Fornecedor : EntidadeBase
 
     public static void GravarNoArquivo(List<Fornecedor> fornecedores)
     {
-        if (fornecedores.Count == 0) throw new Exception("Não existem fornecedores na lista passada para gravar no arquivo");
-
-        List<string> listaASerGravada = new List<string>();
+        //Cria um fluxo de escrita habilitado para adicionar ao invés de substituir
+        using var writer = new StreamWriter(CaminhoArquivo);
 
         //Para cada objeto fornecedor na lista, pega suas propriedades e coloca formatado numa string que vai representar sua linha no arquivo e então adiciona no arquivo
         foreach (var fornecedor in fornecedores)
@@ -126,9 +124,7 @@ public class Fornecedor : EntidadeBase
 
             listaASerGravada.Add(informacoesDoFornecedor);
         }
-
-
-        File.WriteAllLines(CaminhoArquivo, listaASerGravada);
+        writer.Close();
     }
 
     public static bool AbertaRecentemente(Fornecedor fornecedor)

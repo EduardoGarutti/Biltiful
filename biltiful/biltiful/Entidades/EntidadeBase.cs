@@ -18,18 +18,11 @@ public abstract class EntidadeBase
        
     }
 
-    public static bool ValidarData(string data)
+    public static bool ValidarData(DateTime data)
     {
-        //Verifica se a string da data recebida correponde a 2 números, uma barra, 2 números, uma barra e 4 números
-        bool formatoValido = Regex.IsMatch(data, @"^\d{2}\/\d{2}\/\d{4}$");
-        if (!formatoValido) throw new Exception("Data com formato inválido");
+        if (data.Date > DateTime.Today)
+            throw new Exception("A data de nascimento do cliente não pode ser uma data futura!");
 
-        bool dataExiste = DateTime.TryParse(data, out DateTime dataVerificada);
-        if (!dataExiste) throw new Exception("Essa data não existe");
-
-        bool dataFutura = DateTime.Now.Date < DateTime.Parse(data).Date;
-        if (dataFutura) throw new Exception("Essa data está no futuro, e acredito que você não seja um viajante do tempo");
-        
         return true;
 
     }
