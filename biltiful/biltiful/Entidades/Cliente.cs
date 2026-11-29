@@ -121,8 +121,8 @@ public class Cliente : EntidadeBase
                                           $"{cliente.DataCadastro.ToString("dd/MM/yyyy")}" +
                                           $"{cliente.Situacao}";
 
-            
-            listaASerGravada.Add(informacoesDoCliente);
+
+            writer.WriteLine(informacoesDoCliente);
         }
         writer.Close();
     }
@@ -227,4 +227,19 @@ public class Cliente : EntidadeBase
         return $"CPF: {this.CPF}\nNome: {this.Nome}\nData de nascimento: {this.DataNascimento.Date}\nSexo: {this.Sexo}\nData do cadastro: {this.DataCadastro.Date}\nData da última compra: {this.DataUltimaCompra.Date}\nSituação: {this.Situacao}";
     }
 
+    public static List<Cliente>ClientesInadimplentes(List<Cliente> clientes, List<string> Inadimplentes)
+    {
+        List<Cliente> ClientesInadimplentes = new List<Cliente>();
+        foreach(var c in clientes)
+        {
+            foreach(var i in Inadimplentes)
+            {
+                if (i.Equals(c.CPF))
+                {
+                    ClientesInadimplentes.Add(c);
+                }
+            }
+        }
+        return ClientesInadimplentes;
+    }
 }

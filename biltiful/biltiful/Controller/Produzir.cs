@@ -17,7 +17,7 @@ public class Produzir()
 
                 codigoDeBarras = Regex.Replace(codigoDeBarras, @"[^a-zA-Z0-9]", "");
                 comecoValido = codigoDeBarras.Substring(0, 3);
-            } while (codigoDeBarras.Length != 13 || comecoValido.Equals("789"));
+            } while (codigoDeBarras.Length != 13 || !comecoValido.Equals("789"));
 
             if (Produto.LocalizarProduto(Produto.ProdutoAtivos(), codigoDeBarras) == -1)
             {
