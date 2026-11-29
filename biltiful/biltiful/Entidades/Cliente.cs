@@ -31,15 +31,15 @@ public class Cliente : EntidadeBase
         foreach (var cliente in clientes)
         {
             string cpf = cliente.Substring(0, 11);
-            string nome = cliente.Substring(11, 61).TrimEnd();
-            string nascimento = cliente.Substring(61, 71);
+            string nome = cliente.Substring(11, 50).TrimEnd();
+            string nascimento = cliente.Substring(61, 10);
             char sexo = cliente[71];
 
             Cliente clienteCarregado = new Cliente(cpf, nome, nascimento, sexo);
 
             //Esses dados são inseridos após a instanciação pois não são atribuidos pelo construtor mas sim gerados automaticamente pela classe base, e são informações variaveis que são alteradas por outros métodos 
-            clienteCarregado.DataUltimaCompra = DateTime.ParseExact(cliente.Substring(72, 82), "dd/MM/yyyy", CultureInfo.InvariantCulture);
-            clienteCarregado.DataCadastro = DateTime.ParseExact(cliente.Substring(82, 92), "dd/MM/yyyy", CultureInfo.InvariantCulture);
+            clienteCarregado.DataUltimaCompra = DateTime.ParseExact(cliente.Substring(72, 10), "dd/MM/yyyy", CultureInfo.InvariantCulture);
+            clienteCarregado.DataCadastro = DateTime.ParseExact(cliente.Substring(82, 10), "dd/MM/yyyy", CultureInfo.InvariantCulture);
             clienteCarregado.Situacao = Enum.Parse<ESituacao>(cliente[92].ToString());
 
             listaClientes.Add(clienteCarregado);
@@ -130,19 +130,25 @@ public class Cliente : EntidadeBase
     {
         string sexoFormatado = sexo.ToString().ToLower();
 
-        if (sexoFormatado != "m" || sexoFormatado != "f") throw new Exception("Sexo inválido!");
+        if (sexoFormatado == "m" || sexoFormatado == "f")
+            return true;
+        throw new Exception("Sexo inválido!");
 
-        return true;
+        
     }
 
     public static bool ValidarCPF(string cpf)
     {
-        //Verifica se o CPF segue a formatação de: 3 números, um ponto opcional, 3 números, um ponto opcional, 3 números, um traço opcioal e 2 números
-        bool EhValido = Regex.IsMatch(cpf, @"^(\d{3}\.?){2}\d{3}\-?\d{2}$");
-        if (!EhValido) throw new Exception("O CPF não está no formato correto");
-        
+        bool EhValido;
+
+        //remove todos os caracteres que não são numeros do CPF
+        cpf = Regex.Replace(cpf, @"\D", "");
+
+        if(cpf.Length != 11)
+            throw new Exception("Tamanho de CPF Invalido!");
+
         //Pega os 9 dígitos antes do traço e verifica se eles são todos iguais
-        string digitosIniciais = cpf.Replace(".", "")[0..9];
+        string digitosIniciais = cpf[0..9];
         for (int n = 1; n < digitosIniciais.Length; n++)
         {
             if (digitosIniciais[n - 1] == digitosIniciais[n])
@@ -158,7 +164,7 @@ public class Cliente : EntidadeBase
 
         if (!EhValido) throw new Exception("O CPF não é válido! Todos os primeiros 9 dígitos são iguais");
 
-        string digitosFinais = cpf.Replace("-", "")[9..];
+        string digitosFinais = cpf[9..];
         int soma;
         int indiceDigitosIniciais;
         int indiceNumerosFinais = 0;
