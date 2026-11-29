@@ -1,4 +1,5 @@
 ﻿using biltiful.Controller;
+using biltiful.Services;
 
 public class Vender
 {
@@ -146,5 +147,10 @@ public class Vender
     public static void ImprimirVendas(List<Venda> vendas)
     {
         Consultar.Consulta(vendas);
+    }
+
+    public static void ExcluirVenda(SistemaService allLists)
+    {
+
     }
 }
