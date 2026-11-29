@@ -4,8 +4,6 @@ public class Produzir()
 {
     public static void RealizarProducao(biltiful.Services.SistemaService allLists, List<Producao> producoes, List<MateriaPrima> materiasPrimas)
     {
-        List<ItemProducao> itemProducoes = null;
-
         try
         {
             string codigoDeBarras;
@@ -28,43 +26,61 @@ public class Produzir()
 
             bool quantidadeValida = int.TryParse(Console.ReadLine(), out var quantidade);
 
-            if (!quantidadeValida)
+            while (!quantidadeValida)
             {
                 Console.WriteLine("Informe uma Quantidade Válida");
+                quantidadeValida = int.TryParse(Console.ReadLine(), out quantidade);
             }
-            if (quantidade <= 0 || quantidade > 99999)
+            while (quantidade <= 0 || quantidade > 99999)
             {
-                throw new Exception("Quantidade deve ser maior que zero e menor que 99999");
+                Console.WriteLine("Quantidade deve ser maior que zero e menor que 99999");
+                quantidadeValida = int.TryParse(Console.ReadLine(), out quantidade);
             }
 
             Producao producao = Producao.CadastrarProducao(producoes, codigoDeBarras, quantidade);
-            Console.WriteLine("Informe quantas Materias primas o produto utiliza?");
+            Console.WriteLine("Informe quantas Materias primas o produto utiliza");
 
             bool quantidadeMPValida = int.TryParse(Console.ReadLine(), out var quantidadeMP);
 
-            if (!quantidadeMPValida)//imprime e passa
+            while (!quantidadeMPValida)
             {
-                throw new Exception("Informe uma Quantidade Válida");
+                Console.WriteLine("Informe uma Quantidade Válida");
+                quantidadeMPValida = int.TryParse(Console.ReadLine(), out quantidadeMP);
             }
 
-            if (quantidadeMP <= 0 || quantidadeMP >= 99999)
+            while (quantidadeMP <= 0 || quantidadeMP > 99999)
             {
-                throw new Exception("A Quantidade deve ser maior que 0 e no máximo 99.999!");
+                Console.WriteLine("A Quantidade deve ser maior que 0 e no máximo 99.999!");
+                quantidadeMPValida = int.TryParse(Console.ReadLine(), out quantidadeMP);
             }
 
-            for (int i = 1; i <= quantidadeMP; i++)
+            for (int i = 1; i <= quantidadeMP;)
             {
                 Console.WriteLine($"Informe o Codigos da {i}ª Materia Prima utilizada por esse produto:");
                 string idMateriaPrima = Console.ReadLine();
-                if (MateriaPrima.LocalizarMateria(MateriaPrima.ListarMateriasPrimasAtivas(materiasPrimas), idMateriaPrima) == -1)//so ve se existe
+                if (MateriaPrima.LocalizarMateria(MateriaPrima.ListarMateriasPrimasAtivas(materiasPrimas), idMateriaPrima) != -1)
                 {
-                    throw new Exception("Informe um código de Matéria Prima Válido!");
-                }
-                Console.WriteLine($"Informe a Quantidade da {i}ª Materia Prima utilizada por esse produto:");
-                int quantidadeMateria = int.Parse(Console.ReadLine());
-                itemProducoes.Add(ItemProducao.CadastrarItemProducao(producao, idMateriaPrima, quantidadeMateria));
+                    Console.WriteLine($"Informe a Quantidade da {i}ª Materia Prima utilizada por esse produto:");
+                    int quantidadeMateria = int.Parse(Console.ReadLine());
 
+                    if(Utils.QuantidadeDisponivelParaProducao(allLists.ItensProducao, quantidadeMateria * quantidade, idMateriaPrima, allLists.ItensCompra))
+                    {
+                        allLists.ItensProducao.Add(ItemProducao.CadastrarItemProducao(producao, idMateriaPrima, quantidadeMateria));
+                        i++;
+                    }
+                    else
+                    {
+                        Console.WriteLine("Não possuimos essa quantidade de Matéria Prima em estoque!");
+                        if (!Utils.TentarNovamente()) throw new Exception("falta de matéria prima necessária");
+                    }
+                }
+                else
+                {
+                    Console.WriteLine("Informe um código de Matéria Prima Válido!");
+                }
             }
+            allLists.Producoes.Add(Producao.CadastrarProducao(allLists.Producoes, codigoDeBarras, quantidade));
+            Console.WriteLine("Produção Realizada com sucesso!");
         }
         catch (Exception ex)
         {

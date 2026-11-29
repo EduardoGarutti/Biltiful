@@ -29,32 +29,24 @@
     public static List<ItemProducao> CarregarItemProducoes()
     {
         List<ItemProducao> itensProducao = new List<ItemProducao>();
-        try
-        {
-            if (Utils.ValidarCaminho(CaminhoArquivo))
-                foreach (var itemProducao in File.ReadAllLines(CaminhoArquivo))
-                {
-                    var parteid = itemProducao.Substring(0, 5);
-                    var parteDataProducao = itemProducao.Substring(5, 10);
-                    var parteMateriaPrima = itemProducao.Substring(15, 6);
-                    var parteQuantidadeMateriaPrima = itemProducao.Substring(21, 5);
+        if (Utils.ValidarCaminho(CaminhoArquivo))
+            foreach (var itemProducao in File.ReadAllLines(CaminhoArquivo))
+            {
+                var parteid = itemProducao.Substring(0, 5);
+                var parteDataProducao = itemProducao.Substring(5, 10);
+                var parteMateriaPrima = itemProducao.Substring(15, 6);
+                var parteQuantidadeMateriaPrima = itemProducao.Substring(21, 5);
 
-                    var id = int.Parse(parteid);
-                    var dataProducao = DateTime.Parse(parteDataProducao);
-                    var materiaPrima = parteMateriaPrima;
-                    var quantidadeMateriaPrima = int.Parse(parteQuantidadeMateriaPrima);
+                var id = int.Parse(parteid);
+                var dataProducao = DateTime.Parse(parteDataProducao);
+                var materiaPrima = parteMateriaPrima;
+                var quantidadeMateriaPrima = int.Parse(parteQuantidadeMateriaPrima);
 
-
-
-                    var novoItemProducao = new ItemProducao(id, dataProducao, materiaPrima, quantidadeMateriaPrima);
-                    itensProducao.Add(novoItemProducao);
-                }
-        }
-        catch (Exception e)
-        {
-            Console.WriteLine($"Ocorreu um erro ao carregar os Itens Produções: {e.Message}");
-        }
+                var novoItemProducao = new ItemProducao(id, dataProducao, materiaPrima, quantidadeMateriaPrima);
+                itensProducao.Add(novoItemProducao);
+            }
         return itensProducao;
+
     }
 
     public static void SalvarArquivoItemProducao(List<ItemProducao> itensProducao)
