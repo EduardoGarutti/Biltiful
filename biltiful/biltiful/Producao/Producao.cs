@@ -112,7 +112,7 @@
         }
     }
 
-    public int LocalizarProducao(List<Producao> producoes, int id)
+    public static int LocalizarProducao(List<Producao> producoes, int id)
     {
         for (int i = 0; i < producoes.Count; i++)
         {
@@ -124,7 +124,7 @@
         return -1;
     }
 
-    public bool ExcluirProducao(List<ItemProducao> itensProducao,List<Producao> producoes, int id)
+    public static bool ExcluirProducao(List<ItemProducao> itensProducao,List<Producao> producoes, int id)
     {
         try
         {
@@ -143,56 +143,6 @@
         }
     }
 
-    public void ImpressaoPorRegistro(List<Producao> producoes)
-    {
-        if (producoes.Count.Equals(0))
-        {
-            Console.WriteLine("Nenhuma Produção encontrado!");
-            Console.ReadKey();
-            return;
-        }
-
-        int indice = 0;
-        bool mostrando = true;
-
-        while (mostrando)
-        {
-            var opcoes = new List<string> { "1 - Primeiro ", "2 - Anterior ", "3 - Próximo ", "4 - Último ", "0 - Sair\n" };
-
-            Console.Clear();
-            Console.WriteLine($"Item {indice + 1} de {producoes.Count}");
-            Console.WriteLine(producoes[indice] + "\n");
-
-            switch (Utils.CriarMenu(opcoes))
-            {
-                case '1':
-                    indice = 0;
-                    break;
-
-                case '2':
-                    if (indice > 0) indice--;
-                    break;
-
-                case '3':
-                    if (indice < producoes.Count - 1) indice++;
-                    break;
-
-                case '4':
-                    indice = producoes.Count - 1;
-                    break;
-
-                case '0':
-                    mostrando = false;
-                    break;
-
-                default:
-                    Console.WriteLine("Opção inválida!");
-                    break;
-            }
-
-        }
-    }
-
     public string StringParaArquivo()
     {
         var id = Id.ToString();
@@ -207,6 +157,6 @@
 
     public override string ToString()
     {
-        return $"Id: {Id}\nData Produção: {DataProducao}\nCódigo do Produto: {Produto}\nQuantidade: {Quantidade}";
+        return $"Id: {Id}\nData Produção: {DataProducao:dd/MM/yyyy}\nCódigo do Produto: {Produto}\nQuantidade: {Quantidade}";
     }
 }

@@ -26,26 +26,23 @@ public class Produzir()
 
             bool quantidadeValida = int.TryParse(Console.ReadLine(), out var quantidade);
 
-            while (!quantidadeValida)
+            if (!quantidadeValida)
             {
-                Console.WriteLine("Informe uma Quantidade Válida");
-                quantidadeValida = int.TryParse(Console.ReadLine(), out quantidade);
+                throw new Exception ("Informe uma Quantidade Válida");         
             }
-            while (quantidade <= 0 || quantidade > 99999)
+            if (quantidade <= 0 || quantidade > 99999)
             {
-                Console.WriteLine("Quantidade deve ser maior que zero e menor que 99999");
-                quantidadeValida = int.TryParse(Console.ReadLine(), out quantidade);
+                throw new Exception("Quantidade deve ser maior que zero e menor que 99999");
             }
 
             Producao producao = Producao.CadastrarProducao(producoes, codigoDeBarras, quantidade);
-            Console.WriteLine("Informe quantas Materias primas o produto utiliza");
+            Console.WriteLine("Informe quantas Matérias primas o produto utiliza:");
 
             bool quantidadeMPValida = int.TryParse(Console.ReadLine(), out var quantidadeMP);
 
-            while (!quantidadeMPValida)
+            if (!quantidadeMPValida)
             {
-                Console.WriteLine("Informe uma Quantidade Válida");
-                quantidadeMPValida = int.TryParse(Console.ReadLine(), out quantidadeMP);
+                throw new Exception("Informe uma Quantidade Válida");
             }
 
             while (quantidadeMP <= 0 || quantidadeMP > 99999)
@@ -84,7 +81,12 @@ public class Produzir()
         }
         catch (Exception ex)
         {
+            
             Console.WriteLine($"Ocorreu um erro ao Realizar Produção: {ex.Message}");
+            if (Utils.TentarNovamente())
+            {
+                RealizarProducao(allLists, producoes, materiasPrimas);
+            }
         }
 
     }
@@ -97,5 +99,22 @@ public class Produzir()
     public static void ImprimirHistorico(List<ItemProducao> itens)
     {
         Consultar.Consulta(itens);
+    }
+    public static void ExcluirProducao(List<ItemProducao> itensProducao, List<Producao> producoes)
+    {
+        try
+        {
+            Console.WriteLine("Digite o Id da Produção que deseja excluir:");
+            int id = int.Parse(Console.ReadLine());
+            Producao.ExcluirProducao(itensProducao, producoes,id);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Erro: " + ex.Message);
+            if (Utils.TentarNovamente())
+            {
+                ExcluirProducao(itensProducao, producoes);
+            }
+        }
     }
 }
