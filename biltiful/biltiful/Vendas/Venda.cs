@@ -5,8 +5,8 @@ public class Venda
     public int Id { get; set; } = 0;
     public DateTime Data { get; set; }
     public string ClienteId { get; set; }
-    public decimal ValorTotal { get; set; }  
-    
+    public decimal ValorTotal { get; set; }
+
     public Venda()
     {
 

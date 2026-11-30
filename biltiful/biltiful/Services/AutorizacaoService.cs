@@ -23,7 +23,7 @@ public class AutorizacaoService
     private static bool PodeAcessarCompras(Usuario usuario)
     {
         return usuario.Situacao == 'A' ||
-            usuario.Perfil == Perfis.Compras ||
+            usuario.Perfil == Perfis.Compras &&
             usuario.Perfil == Perfis.Admin;
     }
 }
