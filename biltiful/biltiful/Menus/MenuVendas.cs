@@ -26,7 +26,7 @@ public class MenuVendas()
                 case '2':
                     Vender.ImprimirVendas(allLists.Vendas);
                     break;
-                case '5':
+                case '3':
                     Vender.ExcluirVenda(allLists);
                     break;
                 case '4':
