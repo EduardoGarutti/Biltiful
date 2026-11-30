@@ -102,62 +102,11 @@
             {
                 itemProducoes.RemoveAt(indice);
             }
-            SalvarArquivoItemProducao(itemProducoes);
             return true;
         }
         catch (Exception e)
         {
             throw new Exception($"Ocorreu um erro ao excluir o Item Produção: {e.Message}");
-        }
-    }
-
-    public void ImpressaoPorRegistro(List<ItemProducao> itemProducoes)
-    {
-        if (itemProducoes.Count.Equals(0))
-        {
-            Console.WriteLine("Nenhum Item Produção encontrado!");
-            Console.ReadKey();
-            return;
-        }
-
-        int indice = 0;
-        bool mostrando = true;
-
-        while (mostrando)
-        {
-            var opcoes = new List<string> { "1 - Primeiro ", "2 - Anterior ", "3 - Próximo ", "4 - Último ", "0 - Sair\n" };
-
-            Console.Clear();
-            Console.WriteLine($"Item {indice + 1} de {itemProducoes.Count}");
-            Console.WriteLine(itemProducoes[indice] + "\n");
-
-            switch (Utils.CriarMenu(opcoes))
-            {
-                case '1':
-                    indice = 0;
-                    break;
-
-                case '2':
-                    if (indice > 0) indice--;
-                    break;
-
-                case '3':
-                    if (indice < itemProducoes.Count - 1) indice++;
-                    break;
-
-                case '4':
-                    indice = itemProducoes.Count - 1;
-                    break;
-
-                case '0':
-                    mostrando = false;
-                    break;
-
-                default:
-                    Console.WriteLine("Opção inválida!");
-                    break;
-            }
-
         }
     }
 

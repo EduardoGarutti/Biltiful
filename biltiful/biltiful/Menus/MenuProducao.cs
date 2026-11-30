@@ -14,6 +14,7 @@ public class MenuProducao()
                 "[3] - Consultar Produtos\n",
                 "[4] - Consultar Matérias Primas\n",
                 "[5] - Consultar Histórico de Matérias Primas Gastas\n",
+                "[6] - Excluir Produção\n",
                 "[0] - Voltar\n",
                 "================================\n"
                 });
@@ -34,6 +35,9 @@ public class MenuProducao()
                     break;
                 case '5':
                     Produzir.ImprimirHistorico(allLists.ItensProducao);
+                    break;
+                case '6':
+                    Produzir.ExcluirProducao(allLists.ItensProducao,allLists.Producoes); 
                     break;
                 case '0':
                     return;

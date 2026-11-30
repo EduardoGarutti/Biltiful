@@ -34,7 +34,7 @@ public class Vender
 
             do
             {
-                Console.WriteLine("Digite o codigo de barra");
+                Console.WriteLine("Digite o código de barras");
                 string codigoDeBarra = Console.ReadLine();
 
                 int indiceProd = Produto.LocalizarProduto(produtos, codigoDeBarra);
@@ -44,7 +44,7 @@ public class Vender
                     throw new Exception("Produto não encontrado");
                 }
 
-                Console.WriteLine("Quantidade de venda");
+                Console.WriteLine("Digite a Quantidade de venda");
                 qntVendido[quantidadeDeProdutos] = int.Parse(Console.ReadLine());
 
                 if (qntVendido[quantidadeDeProdutos] <= 0)
