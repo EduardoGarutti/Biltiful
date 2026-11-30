@@ -3,11 +3,12 @@ using biltiful.Services;
 
 public class Vender
 {
-    public static void Cadastrar(biltiful.Services.SistemaService allLists, List<Venda> vendas, List<Cliente> clientes, List<string> inadimplentes)
+    public static void Cadastrar(SistemaService allLists, List<Venda> vendas, List<Cliente> clientes, List<string> inadimplentes)
     {
         int quantidadeDeProdutos = 0;
         bool usuarioQuerContinuar = true;
         int[] qntVendido = new int[3];
+
         try
         {
             Console.WriteLine("Digite o CPF do cliente");
@@ -152,5 +153,26 @@ public class Vender
     public static void ExcluirVenda(SistemaService allLists)
     {
 
+    }
+
+    public static void ListarItensDaVenda(SistemaService allLists)
+    {
+        try
+        {
+            Consultar.Imprimir(allLists.Vendas);
+            Console.WriteLine("Informe ID da venda: ");
+            int id = int.Parse(Console.ReadLine());
+
+            int indice = Venda.LocalizarVenda(allLists.Vendas, id);
+
+            if (indice == -1)
+                throw new Exception("Venda não Encontrada! ");
+
+            List<ItemVenda> ItensLocalizados = ItemVenda.ListarItensDaVenda(allLists.ItensVenda, id);
+            Consultar.Consulta(ItensLocalizados);
+        } catch(Exception e)
+        {
+            Console.WriteLine("Erro: "+e.Message);
+        }
     }
 }
