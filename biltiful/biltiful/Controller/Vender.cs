@@ -152,6 +152,33 @@ public class Vender
 
     public static void ExcluirVenda(SistemaService allLists)
     {
+        try
+        {
+            Consultar.Imprimir(allLists.Vendas);
+
+            Console.WriteLine("Informe o id da venda que deseja excluir");
+            int idDaVenda = int.Parse(Console.ReadLine());
+            int indiceVenda = Venda.LocalizarVenda(allLists.Vendas, idDaVenda);
+            if (indiceVenda == -1)
+            {
+                throw new Exception("ID do venda venda não encontrado");
+            }
+            else
+            {
+                Venda venda = allLists.Vendas[indiceVenda];
+                allLists.Vendas.Remove(venda);
+                allLists.ItensVenda.RemoveAll(itemVenda => itemVenda.VendaId == venda.Id);
+
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Erro: " + ex.Message);
+            if (Utils.TentarNovamente())
+            {
+                ExcluirVenda(allLists);
+            }
+        }
 
     }
 
