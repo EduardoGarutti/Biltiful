@@ -1,12 +1,14 @@
 ﻿using biltiful.Controller;
+using biltiful.Services;
 
 public class Vender
 {
-    public static void Cadastrar(biltiful.Services.SistemaService allLists, List<Venda> vendas, List<Cliente> clientes, List<string> inadimplentes)
+    public static void Cadastrar(SistemaService allLists, List<Venda> vendas, List<Cliente> clientes, List<string> inadimplentes)
     {
         int quantidadeDeProdutos = 0;
         bool usuarioQuerContinuar = true;
         int[] qntVendido = new int[3];
+
         try
         {
             Console.WriteLine("Digite o CPF do cliente");
@@ -146,5 +148,58 @@ public class Vender
     public static void ImprimirVendas(List<Venda> vendas)
     {
         Consultar.Consulta(vendas);
+    }
+
+    public static void ExcluirVenda(SistemaService allLists)
+    {
+        try
+        {
+            Consultar.Imprimir(allLists.Vendas);
+
+            Console.WriteLine("Informe o id da venda que deseja excluir");
+            int idDaVenda = int.Parse(Console.ReadLine());
+            int indiceVenda = Venda.LocalizarVenda(allLists.Vendas, idDaVenda);
+            if (indiceVenda == -1)
+            {
+                throw new Exception("ID do venda venda não encontrado");
+            }
+            else
+            {
+                Venda venda = allLists.Vendas[indiceVenda];
+                allLists.Vendas.Remove(venda);
+                allLists.ItensVenda.RemoveAll(itemVenda => itemVenda.VendaId == venda.Id);
+
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Erro: " + ex.Message);
+            if (Utils.TentarNovamente())
+            {
+                ExcluirVenda(allLists);
+            }
+        }
+
+    }
+
+    public static void ListarItensDaVenda(SistemaService allLists)
+    {
+        try
+        {
+            Consultar.Imprimir(allLists.Vendas);
+            Console.WriteLine("Informe ID da venda: ");
+            int id = int.Parse(Console.ReadLine());
+
+            int indice = Venda.LocalizarVenda(allLists.Vendas, id);
+
+            if (indice == -1)
+                throw new Exception("Venda não Encontrada! ");
+
+            List<ItemVenda> ItensLocalizados = ItemVenda.ListarItensDaVenda(allLists.ItensVenda, id);
+            Consultar.Consulta(ItensLocalizados);
+        } catch(Exception e)
+        {
+            Console.WriteLine("Erro: "+e.Message);
+        }
     }
 }
