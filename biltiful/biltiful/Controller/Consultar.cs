@@ -13,6 +13,7 @@
         while (true)
         {
             var escolha = Utils.CriarMenu(new List<string>(){
+                lista.Count+": "+controle+"\n",
             "============CONSULTAS============\n",
             "[1] - Primeiro Cadastro\n",
             "[2] - Próximo Cadastro\n",
