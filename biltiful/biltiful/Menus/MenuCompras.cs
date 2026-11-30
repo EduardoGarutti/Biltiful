@@ -8,7 +8,7 @@ public class MenuCompras
         while (true)
         {
             var escolha = Utils.CriarMenu(new List<string>(){
-                "============PRODUTO============\n",
+                "============COMPRAS============\n",
                 "[1] - Realizar Compra\n",
                 "[2] - Consultar Compra\n",
                 "[3] - Consultar Fornecedor\n",
