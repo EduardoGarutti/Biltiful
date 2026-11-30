@@ -190,7 +190,7 @@ public class Produto : EntidadeBase
 
         for(int i = 0; i < vetor.Length; i++)
         {
-            vetor[i] = int.Parse(codigoBarras.Substring(i, i+1)); // percorre a string e vai salvando e convertendo
+            vetor[i] = int.Parse(codigoBarras.Substring(i, 1)); // percorre a string e vai salvando e convertendo
                                                                   // carcter por carcter dentro de um vetor inteiro
         }
 
@@ -230,7 +230,7 @@ public class Produto : EntidadeBase
         }
 
         int digitoVerificacao = proximoMultiploDez - somaValores;
-        int ultimoDigitoCodigo = int.Parse(codigoBarras.Substring(12, 13));
+        int ultimoDigitoCodigo = int.Parse(codigoBarras.Substring(12, 1));
         if(digitoVerificacao == ultimoDigitoCodigo)
         {
             CodigoBarras = codigoBarras;
