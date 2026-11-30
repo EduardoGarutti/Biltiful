@@ -1,6 +1,6 @@
 ﻿public class ItemProducao
 {
-    public static string CaminhoArquivo = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Dats", "ItemProducao.dat"));
+    public static string CaminhoArquivo = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Data", "ItemProducao.dat"));
     public int Id { get; private set; } //99.999 5 dig
     public DateTime DataProducao { get; private set; } //dd/mm/yyyy
     public string MateriaPrima { get; private set; }// 6 dig
@@ -29,32 +29,24 @@
     public static List<ItemProducao> CarregarItemProducoes()
     {
         List<ItemProducao> itensProducao = new List<ItemProducao>();
-        try
-        {
-            if (Utils.ValidarCaminho(CaminhoArquivo))
-                foreach (var itemProducao in File.ReadAllLines(CaminhoArquivo))
-                {
-                    var parteid = itemProducao.Substring(0, 5);
-                    var parteDataProducao = itemProducao.Substring(5, 10);
-                    var parteMateriaPrima = itemProducao.Substring(15, 6);
-                    var parteQuantidadeMateriaPrima = itemProducao.Substring(21, 5);
+        if (Utils.ValidarCaminho(CaminhoArquivo))
+            foreach (var itemProducao in File.ReadAllLines(CaminhoArquivo))
+            {
+                var parteid = itemProducao.Substring(0, 5);
+                var parteDataProducao = itemProducao.Substring(5, 10);
+                var parteMateriaPrima = itemProducao.Substring(15, 6);
+                var parteQuantidadeMateriaPrima = itemProducao.Substring(21, 5);
 
-                    var id = int.Parse(parteid);
-                    var dataProducao = DateTime.Parse(parteDataProducao);
-                    var materiaPrima = parteMateriaPrima;
-                    var quantidadeMateriaPrima = int.Parse(parteQuantidadeMateriaPrima);
+                var id = int.Parse(parteid);
+                var dataProducao = DateTime.Parse(parteDataProducao);
+                var materiaPrima = parteMateriaPrima;
+                var quantidadeMateriaPrima = int.Parse(parteQuantidadeMateriaPrima);
 
-
-
-                    var novoItemProducao = new ItemProducao(id, dataProducao, materiaPrima, quantidadeMateriaPrima);
-                    itensProducao.Add(novoItemProducao);
-                }
-        }
-        catch (Exception e)
-        {
-            Console.WriteLine($"Ocorreu um erro ao carregar os Itens Produções: {e.Message}");
-        }
+                var novoItemProducao = new ItemProducao(id, dataProducao, materiaPrima, quantidadeMateriaPrima);
+                itensProducao.Add(novoItemProducao);
+            }
         return itensProducao;
+
     }
 
     public static void SalvarArquivoItemProducao(List<ItemProducao> itensProducao)
@@ -110,62 +102,11 @@
             {
                 itemProducoes.RemoveAt(indice);
             }
-            SalvarArquivoItemProducao(itemProducoes);
             return true;
         }
         catch (Exception e)
         {
             throw new Exception($"Ocorreu um erro ao excluir o Item Produção: {e.Message}");
-        }
-    }
-
-    public void ImpressaoPorRegistro(List<ItemProducao> itemProducoes)
-    {
-        if (itemProducoes.Count.Equals(0))
-        {
-            Console.WriteLine("Nenhum Item Produção encontrado!");
-            Console.ReadKey();
-            return;
-        }
-
-        int indice = 0;
-        bool mostrando = true;
-
-        while (mostrando)
-        {
-            var opcoes = new List<string> { "1 - Primeiro ", "2 - Anterior ", "3 - Próximo ", "4 - Último ", "0 - Sair\n" };
-
-            Console.Clear();
-            Console.WriteLine($"Item {indice + 1} de {itemProducoes.Count}");
-            Console.WriteLine(itemProducoes[indice] + "\n");
-
-            switch (Utils.CriarMenu(opcoes))
-            {
-                case '1':
-                    indice = 0;
-                    break;
-
-                case '2':
-                    if (indice > 0) indice--;
-                    break;
-
-                case '3':
-                    if (indice < itemProducoes.Count - 1) indice++;
-                    break;
-
-                case '4':
-                    indice = itemProducoes.Count - 1;
-                    break;
-
-                case '0':
-                    mostrando = false;
-                    break;
-
-                default:
-                    Console.WriteLine("Opção inválida!");
-                    break;
-            }
-
         }
     }
 
